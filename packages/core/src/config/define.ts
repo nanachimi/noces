@@ -44,7 +44,7 @@ function crossChecks(wedding: Wedding): string[] {
   // Every text in every supported language: parity is checked here, not discovered by guests.
   for (const { path, text } of localizedTexts(wedding)) {
     for (const lang of supported) if (!(lang in text)) issues.push(`${path}: missing "${lang}" text`);
-    for (const lang of Object.keys(text)) if (!supported.includes(lang)) issues.push(`${path}: "${lang}" is not a supported language`);
+    for (const lang of Object.keys(text)) if (!(supported as readonly string[]).includes(lang)) issues.push(`${path}: "${lang}" is not a supported language`);
   }
   return issues;
 }

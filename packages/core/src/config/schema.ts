@@ -7,9 +7,13 @@ import { z } from "zod";
  */
 
 const id = z.string().regex(/^[a-z][a-z0-9-]{0,39}$/, "lowercase letters, digits and hyphens, starting with a letter");
-const locale = z.string().regex(/^[a-z]{2}$/, "a two-letter language code such as fr, de or en");
+/** Languages Noces ships texts for. A wedding picks among them; others need their messages first. */
+export const UI_LOCALES = ["fr", "de", "en"] as const;
+export type UiLocale = (typeof UI_LOCALES)[number];
+const locale = z.enum(UI_LOCALES, { error: `one of ${UI_LOCALES.join(", ")}` });
 const isoDate = z.iso.date();
-const localized = z.record(locale, z.string().trim().min(1));
+// Keys are checked against locales.supported by defineWedding (missing or extra languages).
+const localized = z.record(z.string().regex(/^[a-z]{2}$/), z.string().trim().min(1));
 
 const partner = z.object({
   firstName: z.string().trim().min(1),
@@ -67,6 +71,12 @@ export const weddingSchema = z.object({
   timeZone: z.string().min(1),
   celebrations: z.array(celebration).min(1),
   accessLevels: z.array(accessLevel).min(1),
+  privacy: z
+    .object({
+      /** Days the access-code attempts are kept (rate limiting), as stated on the privacy page. */
+      accessLogRetentionDays: z.number().int().min(1).max(365).default(30),
+    })
+    .default({ accessLogRetentionDays: 30 }),
   rsvp: z
     .object({
       /** Last day to answer (inclusive, until 23:59 in the wedding's time zone). */

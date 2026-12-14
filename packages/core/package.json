@@ -8,7 +8,16 @@
   "exports": {
     "./config": "./src/config/index.ts",
     "./db": "./src/db/index.ts",
-    "./access": "./src/access/index.ts"
+    "./access": "./src/access/index.ts",
+    "./i18n": "./src/i18n/index.ts",
+    "./i18n/messages": "./src/i18n/messages/index.ts",
+    "./i18n/request": "./src/i18n/request.ts",
+    "./server": "./src/next/session.ts",
+    "./proxy": "./src/next/proxy.ts",
+    "./pages/access": "./src/pages/access/page.tsx",
+    "./ui": "./src/ui/index.ts",
+    "./theme.css": "./src/theme.css",
+    "./db/migrate": "./src/db/migrate.ts"
   },
   "scripts": {
     "lint": "eslint .",
@@ -21,7 +30,9 @@
     "@node-rs/argon2": "^2.2.2",
     "drizzle-orm": "^0.45.4",
     "jose": "^6.2.15",
-    "postgres": "^4.1.0"
+    "postgres": "^4.1.0",
+    "next-intl": "^4.14.9",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@types/node": "^24",
@@ -30,11 +41,21 @@
     "typescript-eslint": "^8",
     "vitest": "^5.1.0",
     "@electric-sql/pglite": "^0.5.15",
-    "drizzle-kit": "^0.31.11"
+    "drizzle-kit": "^0.31.11",
+    "next": "16.4.5",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "@types/react": "^19",
+    "@types/react-dom": "^19"
   },
   "files": [
     "src",
     "drizzle",
     "README.md"
-  ]
+  ],
+  "peerDependencies": {
+    "next": "^16.4.5",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
+  }
 }
