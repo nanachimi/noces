@@ -13,7 +13,7 @@ export const routing = defineRouting({
   localePrefix: "always",
   localeDetection: true,
   localeCookie: { name: cookieName(wedding.id, "locale"), maxAge: 60 * 60 * 24 * 365, sameSite: "lax", path: "/" },
-  pathnames: PATHNAMES,
+  pathnames: PATHNAMES as Record<string, string | Record<string, string>>,
 });
 
 export const isWeddingLocale = (value: unknown): value is string => typeof value === "string" && wedding.locales.supported.includes(value as never);

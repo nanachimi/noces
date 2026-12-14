@@ -23,6 +23,13 @@ export const en: CoreMessages = {
         missing: "Please give your first and last name.",
       },
     },
+    site: {
+      skipToContent: "Skip to content",
+      home: "Home",
+      homeOf: "{couple}, home",
+      navLabel: "Main menu",
+      menu: "Menu",
+    },
     languageSwitcher: { label: "Language" },
     logout: "Sign out",
     legalPages: {

@@ -23,6 +23,13 @@ export const de: CoreMessages = {
         missing: "Bitte geben Sie Ihren Vor- und Nachnamen an.",
       },
     },
+    site: {
+      skipToContent: "Zum Inhalt springen",
+      home: "Startseite",
+      homeOf: "{couple}, Startseite",
+      navLabel: "Hauptmenü",
+      menu: "Menü",
+    },
     languageSwitcher: { label: "Sprache" },
     logout: "Abmelden",
     legalPages: {

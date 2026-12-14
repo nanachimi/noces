@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { coreMessages } from "../src/i18n/messages";
-import { internalPathname, localePath, localizedPathname } from "../src/i18n/pathnames";
+import { formatDateList, formatHour, formatLongDate, formatTime } from "../src/i18n/format";
+import { CORE_PATHNAMES, internalPathname, localePath, localizedPathname, mergePathnames } from "../src/i18n/pathnames";
+import { localePathIn, switchLocalePath } from "../src/i18n/paths";
 import { safeNextPath } from "../src/next/next-path";
 
 type Tree = { [key: string]: string | Tree };
@@ -50,5 +52,35 @@ describe("safeNextPath", () => {
     for (const bad of ["//evil.example", "https://evil.example/fr", "/\\evil", "fr", 42, "/de/zugang", "/fr/acces?next=/fr", "/en/access/"]) {
       expect(safeNextPath(bad, "/fr")).toBe("/fr");
     }
+  });
+});
+
+describe("addresses of modules", () => {
+  it("merged after core's; a page declared twice stops the start", () => {
+    const merged = mergePathnames(CORE_PATHNAMES, [{ "/programme": { fr: "/programme", de: "/programm", en: "/programme" } }]);
+    expect(localePathIn(merged, "de", "/programme#civil")).toBe("/de/programm#civil");
+    expect(() => mergePathnames(CORE_PATHNAMES, [{ "/access": "/x" }])).toThrow(/declared twice/);
+    expect(() => mergePathnames(CORE_PATHNAMES, [{ "/faq": "/faq" }, { "/faq": "/faq" }])).toThrow(/declared twice/);
+  });
+
+  it("the same page in another language, from the address shown", () => {
+    const table = mergePathnames(CORE_PATHNAMES, [{ "/programme": { fr: "/programme", de: "/programm", en: "/programme" } }]);
+    expect(switchLocalePath(table, "de", "fr", "/de/programm")).toBe("/fr/programme");
+    expect(switchLocalePath(table, "fr", "de", "/fr/mentions-legales")).toBe("/de/impressum");
+    expect(switchLocalePath(table, "fr", "en", "/fr")).toBe("/en");
+    expect(switchLocalePath(table, "fr", "en", "/fr/unknown")).toBe("/en/unknown");
+  });
+});
+
+describe("dates and times", () => {
+  it("in the reader's language, never shifted by a time zone", () => {
+    expect(formatLongDate("2028-06-17", "fr")).toBe("samedi 17 juin 2028");
+    expect(formatLongDate("2028-06-17", "de")).toBe("Samstag, 17. Juni 2028");
+    expect(formatDateList(["2028-06-17", "2028-06-16", "2028-06-17"], "fr")).toBe("16 juin · 17 juin 2028");
+    expect(formatDateList(["2028-12-31", "2029-01-01"], "en")).toBe("31 December 2028 · 1 January 2029");
+    expect(formatHour("15:00", "fr")).toBe("15 h");
+    expect(formatHour("09:30", "fr")).toBe("9 h 30");
+    expect(formatHour("15:00", "de")).toBe("15:00");
+    expect(formatTime("09:05", "en")).toBe("09:05");
   });
 });

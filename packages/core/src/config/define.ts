@@ -49,11 +49,19 @@ function crossChecks(wedding: Wedding): string[] {
   }
 
   // Every text in every supported language: parity is checked here, not discovered by guests.
-  for (const { path, text } of localizedTexts(wedding)) {
-    for (const lang of supported) if (!(lang in text)) issues.push(`${path}: missing "${lang}" text`);
-    for (const lang of Object.keys(text)) if (!(supported as readonly string[]).includes(lang)) issues.push(`${path}: "${lang}" is not a supported language`);
-  }
+  issues.push(...languageIssues(wedding, supported));
   return issues;
+}
+
+/**
+ * Texts of `value` missing a supported language or written in another one, with their path
+ * (`prefix` first). Modules check their own configuration with it.
+ */
+export function languageIssues(value: unknown, supported: readonly string[], prefix = ""): string[] {
+  return localizedTexts(value, prefix ? [prefix] : []).flatMap(({ path, text }) => [
+    ...supported.filter((lang) => !(lang in text)).map((lang) => `${path}: missing "${lang}" text`),
+    ...Object.keys(text).filter((lang) => !supported.includes(lang)).map((lang) => `${path}: "${lang}" is not a supported language`),
+  ]);
 }
 
 /**

@@ -21,6 +21,13 @@ export const fr = {
         missing: "Indiquez votre prénom et votre nom.",
       },
     },
+    site: {
+      skipToContent: "Aller au contenu",
+      home: "Accueil",
+      homeOf: "{couple}, accueil",
+      navLabel: "Menu principal",
+      menu: "Menu",
+    },
     languageSwitcher: { label: "Langue" },
     logout: "Se déconnecter",
     legalPages: {

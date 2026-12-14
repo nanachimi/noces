@@ -1,0 +1,89 @@
+import { modules, wedding } from "@noces/wedding";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { type ReactNode, Suspense } from "react";
+import { monogram, type UiLocale } from "../../config";
+import { formatDateList } from "../../i18n/format";
+import { LANGUAGE_NAMES } from "../../i18n/locales";
+import { localePath, PATHNAMES } from "../../i18n/pathnames";
+import { isWeddingLocale } from "../../i18n/routing";
+import { requireAccess } from "../../next/session";
+import type { SiteNavItem } from "../../modules";
+import { LegalLinks } from "../../ui/legal-links";
+import { SignOutButton } from "../../ui/sign-out-button";
+import { SiteNav } from "../../ui/site-nav";
+
+type Props = { children: ReactNode; params: Promise<{ locale: string }> };
+
+const NAV: SiteNavItem[] = [{ href: "/", label: "core.site.home" }, ...modules.flatMap((m) => m.site?.nav ?? [])];
+
+/**
+ * Layout of the guest site (every page behind the code): skip link, header with the menu of the
+ * session, content, footer. The menu and the dates depend on the session's access level: rendered
+ * per request, inside a Suspense boundary (Cache Components).
+ */
+export default async function SiteLayout({ children, params }: Props) {
+  const { locale } = await params;
+  if (!isWeddingLocale(locale)) notFound();
+  setRequestLocale(locale);
+  const t = await getTranslations({ locale, namespace: "core.site" });
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <a
+        href="#content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-3 focus:text-on-primary"
+      >
+        {t("skipToContent")}
+      </a>
+      <Suspense fallback={<div className="min-h-dvh" />}>
+        <Shell locale={locale}>{children}</Shell>
+      </Suspense>
+    </div>
+  );
+}
+
+async function Shell({ locale, children }: { locale: string; children: ReactNode }) {
+  const access = await requireAccess(locale);
+  const t = await getTranslations({ locale });
+  const [a, b] = wedding.couple.partners;
+  const couple = `${a.firstName} & ${b.firstName}`;
+  const entries = NAV.filter((item) => item.visible?.(access.celebrations) ?? true).map((item) => ({ href: localePath(locale, item.href), label: t(item.label) }));
+  const languages = wedding.locales.supported.map((code) => ({ code, name: LANGUAGE_NAMES[code as UiLocale] }));
+  const signOut = <SignOutButton locale={locale} className="inline-flex min-h-11 items-center text-sm text-muted underline underline-offset-4 hover:text-text" />;
+
+  return (
+    <>
+      <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
+        <div className="relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
+          <Link href={localePath(locale, "/")} className="inline-flex min-h-11 items-center font-display text-xl tracking-[0.2em] text-text">
+            <span aria-hidden="true">{monogram(wedding)}</span>
+            <span className="sr-only">{t("core.site.homeOf", { couple })}</span>
+          </Link>
+          <SiteNav
+            locale={locale}
+            entries={entries}
+            languages={languages}
+            table={PATHNAMES}
+            labels={{ nav: t("core.site.navLabel"), menu: t("core.site.menu"), languages: t("core.languageSwitcher.label") }}
+            signOut={signOut}
+          />
+        </div>
+      </header>
+      <main id="content" tabIndex={-1} className="flex-1 outline-none">
+        {children}
+      </main>
+      <footer className="bg-primary text-on-primary">
+        <div className="mx-auto flex max-w-6xl flex-col items-center gap-3 px-4 py-12 text-center">
+          <p aria-hidden="true" className="font-display text-3xl tracking-[0.2em] text-accent">
+            {monogram(wedding)}
+          </p>
+          <p className="font-display text-2xl">{couple}</p>
+          {access.celebrations.length > 0 ? <p data-testid="footer-dates">{formatDateList(access.celebrations.map((c) => c.date), locale)}</p> : null}
+          <LegalLinks locale={locale} tone="dark" />
+          <SignOutButton locale={locale} className="inline-flex min-h-11 items-center text-sm text-on-primary/85 underline underline-offset-4 hover:text-on-primary" />
+        </div>
+      </footer>
+    </>
+  );
+}

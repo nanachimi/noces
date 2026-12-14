@@ -1,3 +1,4 @@
 export { INTL_LOCALE, LANGUAGE_NAMES } from "./locales";
-export { internalPathname, type InternalPathname, localePath, localizedPathname, PATHNAMES, PUBLIC_PATHNAMES } from "./pathnames";
+export { CORE_PATHNAMES, internalPathname, type InternalPathname, localePath, localizedPathname, mergePathnames, PATHNAMES, PUBLIC_PATHNAMES } from "./pathnames";
+export { internalPathnameIn, localePathIn, localizedPathnameIn, type PathTable, switchLocalePath } from "./paths";
 export { isWeddingLocale, routing } from "./routing";

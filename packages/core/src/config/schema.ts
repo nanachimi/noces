@@ -7,14 +7,21 @@ import { themeSchema } from "./theme";
  * what, deadlines. Validated once at start-up by `defineWedding`.
  */
 
-const id = z.string().regex(/^[a-z][a-z0-9-]{0,39}$/, "lowercase letters, digits and hyphens, starting with a letter");
+export const idSchema = z.string().regex(/^[a-z][a-z0-9-]{0,39}$/, "lowercase letters, digits and hyphens, starting with a letter");
 /** Languages Noces ships texts for. A wedding picks among them; others need their messages first. */
 export const UI_LOCALES = ["fr", "de", "en"] as const;
 export type UiLocale = (typeof UI_LOCALES)[number];
 const locale = z.enum(UI_LOCALES, { error: `one of ${UI_LOCALES.join(", ")}` });
+const id = idSchema;
 const isoDate = z.iso.date();
-// Keys are checked against locales.supported by defineWedding (missing or extra languages).
-const localized = z.record(z.string().regex(/^[a-z]{2}$/), z.string().trim().min(1));
+/** A wall-clock time "HH:MM" in the wedding's time zone. */
+export const timeSchema = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "a time such as 15:00");
+/**
+ * A text in every language of the wedding: `{ fr: "…", de: "…" }`. Keys are checked against
+ * locales.supported by defineWedding (and by `languageIssues` in modules).
+ */
+export const localizedSchema = z.record(z.string().regex(/^[a-z]{2}$/), z.string().trim().min(1));
+const localized = localizedSchema;
 
 const partner = z.object({
   firstName: z.string().trim().min(1),
@@ -26,6 +33,7 @@ const venue = z.object({
   name: z.string().trim().min(1).optional(),
   city: z.string().trim().min(1),
   country: z.string().trim().min(1),
+  /** Street address without the city, e.g. "1 place de l’Hôtel-de-Ville, 74000". */
   address: z.string().trim().min(1).optional(),
   /** Until confirmed, only the city is shown: no address, no map. */
   confirmed: z.boolean().default(false),
@@ -39,11 +47,7 @@ const celebration = z.object({
   title: localized,
   date: isoDate,
   /** Start time "HH:MM" in the wedding's time zone; null while it is to be confirmed (never invented). */
-  time: z
-    .string()
-    .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
-    .nullable()
-    .default(null),
+  time: timeSchema.nullable().default(null),
   venue,
   /** Guests answer the RSVP for this celebration. */
   rsvp: z.boolean().default(false),
