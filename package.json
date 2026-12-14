@@ -1,0 +1,19 @@
+{
+  "name": "noces",
+  "private": true,
+  "description": "Noces: an open-source, modular framework for private wedding websites.",
+  "license": "MIT",
+  "scripts": {
+    "dev": "pnpm --filter @noces/demo dev",
+    "build": "pnpm -r build",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "e2e": "pnpm --filter @noces/demo e2e",
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm e2e"
+  },
+  "packageManager": "pnpm@12.18.0",
+  "engines": {
+    "node": ">=22.12"
+  }
+}
