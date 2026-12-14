@@ -1,0 +1,83 @@
+import { z } from "zod";
+
+/*
+ * The configuration of one wedding (one deployment, one database). Everything that differs from
+ * one couple to the next lives here, never in the code: names, languages, celebrations, who sees
+ * what, deadlines. Validated once at start-up by `defineWedding`.
+ */
+
+const id = z.string().regex(/^[a-z][a-z0-9-]{0,39}$/, "lowercase letters, digits and hyphens, starting with a letter");
+const locale = z.string().regex(/^[a-z]{2}$/, "a two-letter language code such as fr, de or en");
+const isoDate = z.iso.date();
+const localized = z.record(locale, z.string().trim().min(1));
+
+const partner = z.object({
+  firstName: z.string().trim().min(1),
+  /** Optional: the public site only shows first names unless the couple decides otherwise. */
+  lastName: z.string().trim().min(1).optional(),
+});
+
+const venue = z.object({
+  name: z.string().trim().min(1).optional(),
+  city: z.string().trim().min(1),
+  country: z.string().trim().min(1),
+  address: z.string().trim().min(1).optional(),
+  /** Until confirmed, only the city is shown: no address, no map. */
+  confirmed: z.boolean().default(false),
+});
+
+export const CELEBRATION_KINDS = ["civil", "religious", "traditional", "reception", "other"] as const;
+
+const celebration = z.object({
+  id,
+  kind: z.enum(CELEBRATION_KINDS),
+  title: localized,
+  date: isoDate,
+  /** Start time "HH:MM" in the wedding's time zone; null while it is to be confirmed (never invented). */
+  time: z
+    .string()
+    .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
+    .nullable()
+    .default(null),
+  venue,
+  /** Guests answer the RSVP for this celebration. */
+  rsvp: z.boolean().default(false),
+});
+
+const accessLevel = z.object({
+  id,
+  label: localized,
+  /** Celebrations this level reveals; everything else stays hidden, server-side. */
+  celebrations: z.array(id).min(1),
+});
+
+export const weddingSchema = z.object({
+  /** Short identifier, also the prefix of every cookie (e.g. "camille-sacha"). */
+  id,
+  couple: z.object({
+    partners: z.tuple([partner, partner]),
+    /** Initials shown in the monogram, e.g. "C&S"; derived from the first names when absent. */
+    monogram: z.string().trim().min(1).max(8).optional(),
+  }),
+  locales: z.object({
+    default: locale,
+    supported: z.array(locale).min(1),
+  }),
+  /** IANA time zone of the celebrations, e.g. "Europe/Paris". */
+  timeZone: z.string().min(1),
+  celebrations: z.array(celebration).min(1),
+  accessLevels: z.array(accessLevel).min(1),
+  rsvp: z
+    .object({
+      /** Last day to answer (inclusive, until 23:59 in the wedding's time zone). */
+      deadline: isoDate,
+      /** People per answer when the invitation does not set its own number. */
+      maxGuests: z.number().int().min(1).max(30).default(12),
+    })
+    .optional(),
+});
+
+export type WeddingInput = z.input<typeof weddingSchema>;
+export type Wedding = z.output<typeof weddingSchema>;
+export type Celebration = Wedding["celebrations"][number];
+export type AccessLevel = Wedding["accessLevels"][number];
