@@ -25,7 +25,7 @@ Module pages reach a wedding app through small generated route files that re-exp
 | # | Phase | Content |
 |---|---|---|
 | 0 | Repository | Monorepo, tooling, CI, licence, configuration schema, demo wedding ✅ |
-| 1 | Core | Access codes and personal links, sessions, `proxy.ts` gate, access levels, i18n with N languages, theme tokens and contrast tests, back-office shell (accounts, audit log, profile, language), legal pages |
+| 1 | Core | Collective access codes, sessions, `proxy.ts` gate, access levels, i18n (fr, de, en) with translated addresses, theme from the configuration with WCAG contrast checks, back-office (accounts, collective codes, journal, profile, language), legal pages ✅ (personal links move to phase 3 with invitations) |
 | 2 | Content | Programme and calendar files, practical information, FAQ, gallery, story, contacts |
 | 3 | Guests | Invitations per household, personal links, RSVP for the celebrations that ask for it, number of adults, children |
 | 4 | Menu | Caterer menu as configuration: courses, "pick one" and "compose" groups, options, allergens, caterer totals and export |

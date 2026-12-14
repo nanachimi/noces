@@ -20,6 +20,8 @@ Open-source (MIT) framework for private wedding websites. Plan: `docs/PLAN.md`. 
 - Modules: `export const modules: NocesModule[]` next to `wedding` in `wedding.config.ts` (`packages/core/src/modules.ts`): migrations, guest-site messages, back-office sections and menu entries.
 - Back-office `/admin` (outside next-intl): one account per person (`admin_users`, argon2id, `pnpm admin:create`), session cookie `<id>_admin` (JWT audience `admin`, 12 h), checked by the proxy then `requireAdmin` (account read again), rate-limited sign-in, every change recorded with `audit(admin, { action, params })` and shown in the reader's language from `journal.action.<action>`. Texts: `adminSection(fr, de, en)` per file (`src/admin/i18n/`), same keys enforced by the type and the tests; each account picks fr, de or en on its profile. `src/admin/index.ts` stays free of the wedding configuration (usable by scripts and Playwright).
 - A code deactivated in the back-office ends its sessions on the next request: `requireAccess` sends to the access screen with `?ended=1`, which the proxy then serves despite the still-valid token.
+- Theme: `wedding.theme.colors` overrides the tokens of `theme.css` (set on `<html>` by `themeStyle`); `themeIssues` refuses any text/background pair under WCAG AA. Add a pair there when a component uses a new combination.
+- Legal pages (`/legal-notice`, `/privacy`, public): every value from `wedding.legal` and `wedding.privacy`; describe exactly what is stored and which cookies exist, and update them with the schema.
 - UI: Tailwind CSS 4 classes on the tokens of `packages/core/src/theme.css` only (`bg-primary`, `text-on-primary`, `text-muted`…).
 
 ## Workflow
