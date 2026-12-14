@@ -25,7 +25,8 @@
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "next-intl": "^4.14.9",
-    "@noces/content": "workspace:*"
+    "@noces/content": "workspace:*",
+    "@noces/guests": "workspace:*"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.0",

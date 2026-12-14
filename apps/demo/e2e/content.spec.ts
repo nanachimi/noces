@@ -8,14 +8,15 @@ async function signIn(page: Page, code: string, locale = "fr") {
   await expect(page).toHaveURL(new RegExp(`/${locale}$`));
 }
 
-/** Opens the menu button on phones (until hydrated, a click may do nothing: try again). */
+/** Opens the menu button on phones. */
 async function openMenu(page: Page, name: string) {
   const button = page.getByRole("button", { name });
-  if (!(await button.isVisible())) return;
-  await expect(async () => {
-    if ((await button.getAttribute("aria-expanded")) !== "true") await button.click();
-    await expect(button).toHaveAttribute("aria-expanded", "true", { timeout: 500 });
-  }).toPass();
+  // Behind the button below 1024 px (decided by the width: the header may not be shown yet).
+  if (page.viewportSize()!.width >= 1024) return;
+  // Clicked once it responds: before hydration a click does nothing, or is replayed later.
+  await expect(button).toHaveAttribute("data-hydrated", "true");
+  if ((await button.getAttribute("aria-expanded")) !== "true") await button.click();
+  await expect(button).toHaveAttribute("aria-expanded", "true");
 }
 
 /** The main menu: inline on large screens, behind "Menu" on phones. */

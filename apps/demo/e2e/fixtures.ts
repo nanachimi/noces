@@ -15,3 +15,11 @@ export const E2E = {
   projects: ["mobile", "desktop"],
   adminPassword: "e2e-admin-password-0123",
 } as const;
+
+/** Personal links made by the global setup for a Playwright project: "/i/<token>", without language. */
+export function e2eLinks(project: string): { family: string; ceremony: string } {
+  const links = JSON.parse(process.env.E2E_LINKS ?? "{}") as Record<string, { family: string; ceremony: string }>;
+  const mine = links[project];
+  if (!mine) throw new Error(`No personal links for the project "${project}" (global setup)`);
+  return mine;
+}

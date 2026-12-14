@@ -1,5 +1,6 @@
 import { contentModule } from "@noces/content/module";
 import { defineWedding } from "@noces/core/config";
+import { guestsModule } from "@noces/guests/module";
 import type { NocesModule } from "@noces/core/modules";
 import { content } from "./content";
 
@@ -27,6 +28,7 @@ export const wedding = defineWedding({
       title: { fr: "Cérémonie", de: "Trauung", en: "Ceremony" },
       date: "2028-06-17",
       venue: { city: "Talloires", country: "France" },
+      rsvp: true,
     },
     {
       id: "reception",
@@ -61,4 +63,4 @@ export const wedding = defineWedding({
 });
 
 /** Modules of this wedding, in dependency order. */
-export const modules: NocesModule[] = [contentModule(wedding, content)];
+export const modules: NocesModule[] = [contentModule(wedding, content), guestsModule(wedding)];
