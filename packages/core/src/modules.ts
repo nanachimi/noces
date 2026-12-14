@@ -6,14 +6,24 @@ import type { MessageSource } from "./i18n/request";
 /** An entry of the back-office menu. */
 export type AdminNavItem = { href: string; label: string };
 
+/** What the menu may depend on: the session's celebrations, kind of code and actions. */
+export type SiteSession = {
+  celebrations: readonly Celebration[];
+  kind: "collective" | "personal";
+  /** Actions of the session's code, e.g. "rsvp". */
+  actions: readonly string[];
+};
+
 /** An entry of the guest site's menu. */
 export type SiteNavItem = {
   /** Internal path of the page, e.g. "/programme" (translated through `pathnames`). */
   href: string;
   /** Full message key, e.g. "content.nav.programme". */
   label: string;
-  /** Shown only when it returns true for the celebrations the session sees (decided on the server). */
-  visible?: (celebrations: readonly Celebration[]) => boolean;
+  /** Shown only when it returns true for the session (decided on the server). */
+  visible?: (session: SiteSession) => boolean;
+  /** Shown as a button: the one thing guests should do (e.g. answer the invitation). */
+  emphasis?: boolean;
 };
 
 /**
@@ -33,6 +43,11 @@ export type NocesModule = {
   site?: {
     /** Guest-site menu entries, after the home page, in module order. */
     nav?: SiteNavItem[];
+    /**
+     * What the module stores about guests, for the privacy page: full message keys, one item of
+     * the list "What we store, and why" each. Values: {days}, {date}, {email}.
+     */
+    privacy?: string[];
   };
   admin?: {
     /** Back-office texts (journal actions included: `journal.action.<action>`). */

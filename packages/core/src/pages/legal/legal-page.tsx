@@ -1,4 +1,4 @@
-import { wedding } from "@noces/wedding";
+import { modules, wedding } from "@noces/wedding";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -12,6 +12,9 @@ import { LegalLinks } from "../../ui/legal-links";
 
 type Props = { params: Promise<{ locale: string }> };
 type Kind = "notice" | "privacy";
+
+/** What the wedding's modules store about guests (module.site.privacy). */
+const MODULE_PRIVACY = modules.flatMap((m) => m.site?.privacy ?? []);
 
 /** Values of the legal texts, all from wedding.config.ts. */
 function values(locale: string) {
@@ -46,7 +49,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 /**
  * Legal notice and privacy page: public (before the code too), no date nor place of the wedding,
- * every value read from wedding.config.ts. Modules will add their own privacy sections.
+ * every value read from wedding.config.ts. Modules add what they store to the privacy page.
  */
 export function legalPage(kind: Kind) {
   return async function LegalPage({ params }: Props) {
@@ -54,6 +57,7 @@ export function legalPage(kind: Kind) {
     if (!isWeddingLocale(locale)) notFound();
     setRequestLocale(locale);
     const t = await getTranslations({ locale, namespace: "core.legalPages" });
+    const all = await getTranslations({ locale });
     const v = values(locale);
     const current = kind === "notice" ? "/legal-notice" : "/privacy";
     return (
@@ -91,6 +95,9 @@ export function legalPage(kind: Kind) {
                 <li>{t("privacy.attempts", v)}</li>
                 <li>{t("privacy.names")}</li>
                 <li>{t("privacy.cookies")}</li>
+                {MODULE_PRIVACY.map((key) => (
+                  <li key={key}>{all(key, v)}</li>
+                ))}
                 <li>{t("privacy.admins")}</li>
               </ul>
             </Section>

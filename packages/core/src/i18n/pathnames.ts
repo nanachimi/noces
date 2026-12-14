@@ -1,6 +1,6 @@
 import { modules } from "@noces/wedding";
 import type { UiLocale } from "../config/schema";
-import { internalPathnameIn, localePathIn, localizedPathnameIn, type PathTable } from "./paths";
+import { internalPathnameIn, localePathIn, localizedPathnameIn, matchesPath, type PathTable } from "./paths";
 
 /*
  * Addresses of the pages, per language: internal path (folder under app/[locale]/, in English)
@@ -12,12 +12,17 @@ export const CORE_PATHNAMES = {
   "/access": { fr: "/acces", de: "/zugang", en: "/access" },
   "/legal-notice": { fr: "/mentions-legales", de: "/impressum", en: "/legal-notice" },
   "/privacy": { fr: "/confidentialite", de: "/datenschutz", en: "/privacy" },
+  /** Page of a personal link (token in the address). */
+  "/i/[token]": "/i/[token]",
 } as const satisfies Record<string, string | Record<UiLocale, string>>;
 
 export type InternalPathname = keyof typeof CORE_PATHNAMES;
 
-/** Pages served without a session. */
-export const PUBLIC_PATHNAMES: readonly InternalPathname[] = ["/access", "/legal-notice", "/privacy"];
+/** Pages served without a session (templates: "[token]" stands for any segment). */
+export const PUBLIC_PATHNAMES: readonly InternalPathname[] = ["/access", "/legal-notice", "/privacy", "/i/[token]"];
+
+/** An internal path is served without a session. */
+export const isPublicPathname = (internal: string) => PUBLIC_PATHNAMES.some((template) => matchesPath(template, internal));
 
 /** Core's addresses followed by those of the wedding's modules; a page declared twice stops the start. */
 export function mergePathnames(core: PathTable, extra: readonly PathTable[]): PathTable {

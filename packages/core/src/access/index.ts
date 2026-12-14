@@ -4,6 +4,7 @@ export { clientIp, hashIp } from "./client-ip";
 export { cookieName, cookieSecure, type CookieKind } from "./cookies";
 export { codeNeedsName, codeStillActive, listCodeEntries, recordCodeEntry } from "./entries";
 export { cleanName } from "./names";
+export { createPersonalLink, findPersonalLink, LINK_TOKEN_PATTERN, linkPath, linkToken, linkTokenHash, type PersonalLinkInput, recordLinkUse } from "./links";
 export {
   createPendingToken,
   createSessionToken,

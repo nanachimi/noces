@@ -79,7 +79,7 @@ describe("contentModule", () => {
   it("hides a menu entry from a session with nothing to see there", () => {
     const module = contentModule(wedding, { gallery: { photos: [contentInput.gallery.photos[1]!] } });
     const gallery = module.site?.nav?.find((n) => n.href === "/gallery");
-    expect(gallery?.visible?.(wedding.celebrations.filter((c) => c.id === "party"))).toBe(false);
-    expect(gallery?.visible?.(wedding.celebrations)).toBe(true);
+    expect(gallery?.visible?.({ celebrations: wedding.celebrations.filter((c) => c.id === "party"), kind: "collective", actions: [] })).toBe(false);
+    expect(gallery?.visible?.({ celebrations: wedding.celebrations, kind: "collective", actions: [] })).toBe(true);
   });
 });

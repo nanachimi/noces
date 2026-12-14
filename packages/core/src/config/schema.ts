@@ -100,7 +100,7 @@ export const weddingSchema = z.object({
     .object({
       /** Last day to answer (inclusive, until 23:59 in the wedding's time zone). */
       deadline: isoDate,
-      /** People per answer when the invitation does not set its own number. */
+      /** Most people (adults and children) per invitation. */
       maxGuests: z.number().int().min(1).max(30).default(12),
     })
     .optional(),

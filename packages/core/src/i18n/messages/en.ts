@@ -30,6 +30,16 @@ export const en: CoreMessages = {
       navLabel: "Main menu",
       menu: "Menu",
     },
+    invite: {
+      metaTitle: "Invitation",
+      eyebrow: "Personal invitation",
+      for: "For {name}",
+      text: "This personal link opens the website of our wedding. Please keep it to yourself.",
+      open: "Open the invitation",
+      invalidTitle: "This link no longer works",
+      invalidText: "It may have been replaced by a new link: ask the couple for it, or come in with a code if you have one.",
+      invalidCta: "Come in with a code",
+    },
     languageSwitcher: { label: "Language" },
     logout: "Sign out",
     legalPages: {

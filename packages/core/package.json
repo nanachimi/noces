@@ -33,7 +33,12 @@
     "./pages/legal/privacy": "./src/pages/legal/privacy.tsx",
     "./format": "./src/i18n/format.ts",
     "./i18n/paths": "./src/i18n/paths.ts",
-    "./pages/site/layout": "./src/pages/site/layout.tsx"
+    "./pages/site/layout": "./src/pages/site/layout.tsx",
+    "./pages/invite": "./src/pages/invite/page.tsx",
+    "./site-url": "./src/next/site-url.ts",
+    "./admin/server": "./src/admin/server.ts",
+    "./admin/ui": "./src/admin/ui/index.ts",
+    "./admin/i18n": "./src/admin/i18n/index.ts"
   },
   "scripts": {
     "lint": "eslint .",

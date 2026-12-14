@@ -33,7 +33,7 @@ export function contentModule(wedding: Wedding, input: ContentInput): ContentMod
         (page): SiteNavItem => ({
           href: CONTENT_PAGES[page].path,
           label: `content.nav.${page}`,
-          visible: (celebrations) => visiblePages(content, celebrations)[page],
+          visible: ({ celebrations }) => visiblePages(content, celebrations)[page],
         }),
       ),
     },

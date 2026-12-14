@@ -48,7 +48,7 @@ async function Shell({ locale, children }: { locale: string; children: ReactNode
   const t = await getTranslations({ locale });
   const [a, b] = wedding.couple.partners;
   const couple = `${a.firstName} & ${b.firstName}`;
-  const entries = NAV.filter((item) => item.visible?.(access.celebrations) ?? true).map((item) => ({ href: localePath(locale, item.href), label: t(item.label) }));
+  const entries = NAV.filter((item) => item.visible?.(access) ?? true).map((item) => ({ href: localePath(locale, item.href), label: t(item.label), emphasis: item.emphasis ?? false }));
   const languages = wedding.locales.supported.map((code) => ({ code, name: LANGUAGE_NAMES[code as UiLocale] }));
   const signOut = <SignOutButton locale={locale} className="inline-flex min-h-11 items-center text-sm text-muted underline underline-offset-4 hover:text-text" />;
 

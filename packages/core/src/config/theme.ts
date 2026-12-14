@@ -38,6 +38,8 @@ const PAIRS: [keyof ThemeColors, keyof ThemeColors, number][] = [
   ["accentInk", "surface", 4.5],
   // Decorations and large text (monogram, frames) on the primary colour.
   ["accent", "primary", 3],
+  // Buttons on the primary colour, hovered or focused (access screen, personal link).
+  ["primary", "accent", 4.5],
 ];
 
 export function themeIssues(colors: ThemeColors): string[] {

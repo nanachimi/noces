@@ -5,19 +5,26 @@ import {
   cookieName,
   cookieSecure,
   createPendingToken,
+  createPersonalLink,
   createSessionToken,
   decryptCode,
   encryptCode,
+  findPersonalLink,
   hashCode,
   hashIp,
+  LINK_TOKEN_PATTERN,
+  linkPath,
+  linkToken,
   listCodeEntries,
   normalizeCode,
   recordCodeEntry,
+  recordLinkUse,
   verifyAccessCode,
   verifyPendingToken,
   verifySessionToken,
 } from "../src/access";
 import { accessCodeEntries, accessCodes, accessLog } from "../src/db";
+import { isPublicPathname } from "../src/i18n/pathnames";
 import { testDb } from "./db";
 
 let ctx: Awaited<ReturnType<typeof testDb>>;
@@ -122,5 +129,39 @@ describe("entries after a collective code", () => {
     expect(await recordCodeEntry(ctx.db, real.id, { firstName: "  Léa ", lastName: "Martin\u0000" }, "fr")).toBe(true);
     expect(await recordCodeEntry(ctx.db, real.id, { firstName: " ", lastName: "Martin" }, "fr")).toBe(false);
     expect((await listCodeEntries(ctx.db, real.id)).map((e) => [e.firstName, e.lastName, e.locale])).toEqual([["Léa", "Martin", "fr"]]);
+  });
+});
+
+describe("personal links", () => {
+  it("a token derived from the code id, found while the code is active, never typed as a code", async () => {
+    const id = await createPersonalLink(ctx.db, { label: "Famille Martin", level: "everyone", actions: ["rsvp"] });
+    const token = linkToken(id);
+    expect(token).toMatch(LINK_TOKEN_PATTERN);
+    expect(linkToken(id)).toBe(token);
+    expect(linkPath(id)).toBe(`/i/${token}`);
+    const [row] = await ctx.db.select().from(accessCodes).where(eq(accessCodes.id, id));
+    // Only a hash of the token is stored.
+    expect(JSON.stringify(row)).not.toContain(token);
+    expect(await findPersonalLink(ctx.db, token)).toEqual({ id, label: "Famille Martin", level: "everyone", actions: ["rsvp"] });
+    expect(await findPersonalLink(ctx.db, `${token.slice(0, -1)}${token.endsWith("A") ? "B" : "A"}`)).toBeNull();
+    expect(await findPersonalLink(ctx.db, "not-a-token")).toBeNull();
+    expect((await verifyAccessCode(ctx.db, { code: token, ipHash: "links", retentionDays: 30 })).ok).toBe(false);
+
+    await recordLinkUse(ctx.db, id);
+    await recordLinkUse(ctx.db, id);
+    const [used] = await ctx.db.select().from(accessCodes).where(eq(accessCodes.id, id));
+    expect(used?.useCount).toBe(2);
+    expect(used?.firstUsedAt).not.toBeNull();
+
+    await ctx.db.update(accessCodes).set({ active: false }).where(eq(accessCodes.id, id));
+    expect(await findPersonalLink(ctx.db, token)).toBeNull();
+  });
+
+  it("their page is public, other pages are not", () => {
+    expect(isPublicPathname("/i/abcdefghijklmnopqrstuv")).toBe(true);
+    expect(isPublicPathname("/access")).toBe(true);
+    expect(isPublicPathname("/i")).toBe(false);
+    expect(isPublicPathname("/i/a/b")).toBe(false);
+    expect(isPublicPathname("/programme")).toBe(false);
   });
 });

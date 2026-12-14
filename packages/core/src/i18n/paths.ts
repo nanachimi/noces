@@ -28,6 +28,9 @@ function matchTemplate(template: string, path: string): Params | null {
   return params;
 }
 
+/** A path matches a template of the table ("/i/abc" matches "/i/[token]"). */
+export const matchesPath = (template: string, path: string) => matchTemplate(template, path) !== null;
+
 const fill = (template: string, params: Params) => template.replace(/\[([^\]]+)\]/g, (_, key: string) => params[key] ?? "");
 const localized = (entry: string | Readonly<Record<string, string>>, locale: string) => (typeof entry === "string" ? entry : (entry[locale] ?? Object.values(entry)[0]!));
 

@@ -28,6 +28,16 @@ export const fr = {
       navLabel: "Menu principal",
       menu: "Menu",
     },
+    invite: {
+      metaTitle: "Invitation",
+      eyebrow: "Invitation personnelle",
+      for: "Pour {name}",
+      text: "Ce lien personnel vous ouvre le site de notre mariage. Merci de ne pas le transmettre.",
+      open: "Ouvrir l’invitation",
+      invalidTitle: "Ce lien ne fonctionne plus",
+      invalidText: "Il a peut-être été remplacé par un nouveau lien : demandez-le au couple, ou entrez avec un code si vous en avez un.",
+      invalidCta: "Entrer avec un code",
+    },
     languageSwitcher: { label: "Langue" },
     logout: "Se déconnecter",
     legalPages: {

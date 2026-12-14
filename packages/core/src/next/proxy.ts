@@ -4,7 +4,7 @@ import createIntlMiddleware from "next-intl/middleware";
 import { cookieName } from "../access/cookies";
 import { verifySessionToken } from "../access/session";
 import { verifyAdminToken } from "../admin/token";
-import { internalPathname, localePath, PUBLIC_PATHNAMES } from "../i18n/pathnames";
+import { internalPathname, isPublicPathname, localePath } from "../i18n/pathnames";
 import { isWeddingLocale, routing } from "../i18n/routing";
 
 /*
@@ -12,7 +12,8 @@ import { isWeddingLocale, routing } from "../i18n/routing";
  * 1. /api/* and /private/*: 401 without a valid session, except the routes listed as public.
  * 2. Pages: language routing (next-intl), then 302 to /<locale>/<access>?next=… without a
  *    session; with a session, the access screen sends to the home page (except `?ended=1`).
- * 3. Pages listed in PUBLIC_PATHNAMES (access screen, legal pages) are served without session.
+ * 3. Pages listed in PUBLIC_PATHNAMES (access screen, legal pages, personal links) are served
+ *    without session.
  * 4. Back-office /admin (outside next-intl): an admin session is required, else /admin/login;
  *    a guest session gives no access there.
  * Pages and routes check again (next/session.ts): defence in depth.
@@ -67,7 +68,7 @@ export function createNocesProxy(options: ProxyOptions = {}) {
     const target = location ? new URL(location, request.url) : request.nextUrl;
     const locale = localeOf(target.pathname);
     const internal = internalPathname(locale, target.pathname.replace(/^\/[a-z]{2}(?=\/|$)/, "") || "/").replace(/\/+$/, "") || "/";
-    const isPublic = (PUBLIC_PATHNAMES as readonly string[]).includes(internal);
+    const isPublic = isPublicPathname(internal);
 
     if (!session && !isPublic) {
       const url = new URL(localePath(locale, "/access"), request.url);
