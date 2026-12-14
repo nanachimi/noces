@@ -1,0 +1,56 @@
+{
+  "name": "@noces/guests",
+  "version": "0.0.0",
+  "description": "Guests module of Noces: invitations per household, personal links, RSVP.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./module": "./src/module.ts",
+    "./db": "./src/db/index.ts",
+    "./invitations": "./src/invitations/index.ts",
+    "./pages/rsvp": "./src/pages/rsvp.tsx",
+    "./pages/admin/invitations": "./src/pages/admin/invitations.tsx",
+    "./pages/admin/invitation-new": "./src/pages/admin/invitation-new.tsx",
+    "./pages/admin/invitation": "./src/pages/admin/invitation.tsx",
+    "./pages/admin/answers": "./src/pages/admin/answers.tsx",
+    "./routes/answers-csv": "./src/routes/answers-csv.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "db:generate": "drizzle-kit generate"
+  },
+  "dependencies": {
+    "@noces/core": "workspace:*",
+    "drizzle-orm": "^0.45.4",
+    "next-intl": "^4.14.9",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.5.15",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "drizzle-kit": "^0.31.11",
+    "eslint": "^9",
+    "next": "16.4.5",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "typescript": "^5",
+    "typescript-eslint": "^8",
+    "vitest": "^5.1.0"
+  },
+  "files": [
+    "src",
+    "drizzle",
+    "README.md"
+  ],
+  "peerDependencies": {
+    "next": "^16.4.5",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
+  }
+}
