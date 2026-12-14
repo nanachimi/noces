@@ -1,9 +1,9 @@
-import { monogram } from "@noces/core/config";
+import { monogram, themeStyle } from "@noces/core/config";
 import { isWeddingLocale, routing } from "@noces/core/i18n";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { wedding } from "@/wedding.config";
 import "../globals.css";
 
@@ -22,7 +22,8 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   if (!isWeddingLocale(locale)) notFound();
   setRequestLocale(locale);
   return (
-    <html lang={locale}>
+    // Theme colours of wedding.config.ts (checked for contrast at start-up).
+    <html lang={locale} style={themeStyle(wedding.theme.colors) as CSSProperties}>
       <body className="min-h-dvh antialiased">{children}</body>
     </html>
   );

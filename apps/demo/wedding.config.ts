@@ -49,6 +49,13 @@ export const wedding = defineWedding({
     },
   ],
   rsvp: { deadline: "2028-04-30" },
+  legal: {
+    publisher: "Camille D. et Sacha M.",
+    contactEmail: "contact@example.com",
+    hosting: "Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, USA",
+    databaseRegion: { fr: "Irlande (Union européenne)", de: "Irland (Europäische Union)", en: "Ireland (European Union)" },
+    deletionDate: "2028-10-31",
+  },
 });
 
 /** Modules of this wedding, in dependency order (none yet: they arrive from phase 2). */
