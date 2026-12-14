@@ -1,0 +1,58 @@
+# Noces
+
+An open-source, modular framework for **private wedding websites**: one site per wedding, behind an access code, in several languages, with an admin back-office for the couple.
+
+> Status: early development (phase 0). Not ready for a real wedding yet.
+
+## What it does (target)
+
+- **Access**: the whole site sits behind collective codes or personal invitation links; each access level reveals only its celebrations, decided on the server.
+- **Celebrations**: as many as the couple wants (civil, religious, traditional, reception…), each with its date, time and venue — never invented: "to be confirmed" until it is.
+- **Guests**: invitations per household, RSVP, number of adults, children, caterer menu choices.
+- **Modules** (enable what you need): RSVP, caterer menu, gift funds (via Kolekado by default), paid lodging, guest photos, programme, FAQ, gallery, story, animated invitation.
+- **Back-office**: accounts per person, audit log, in the language of each account.
+- **Languages**: any number, with full parity checked by the tests.
+
+## Architecture
+
+One deployment and one database per wedding. This repository contains the framework packages and a fictitious demo wedding:
+
+```
+packages/core     wedding configuration, access, back-office shell (@noces/core)
+apps/demo         "Camille & Sacha", a fictitious wedding used for development and tests
+```
+
+Each wedding is configured in a single typed file, `wedding.config.ts`, validated at start-up:
+
+```ts
+import { defineWedding } from "@noces/core/config";
+
+export const wedding = defineWedding({
+  id: "camille-sacha",
+  couple: { partners: [{ firstName: "Camille" }, { firstName: "Sacha" }] },
+  locales: { default: "fr", supported: ["fr", "de", "en"] },
+  timeZone: "Europe/Paris",
+  celebrations: [/* … */],
+  accessLevels: [/* … */],
+});
+```
+
+See [docs/PLAN.md](docs/PLAN.md) for the roadmap.
+
+## Development
+
+Requirements: Node.js 22.12+ (24 recommended), pnpm 12.
+
+```sh
+pnpm install
+pnpm dev          # demo wedding on http://localhost:3200
+pnpm check        # lint, typecheck, unit and end-to-end tests
+```
+
+## Credits
+
+Noces grew out of a real wedding website built by [nanachimi.digital](https://nanachimi.digital).
+
+## License
+
+[MIT](LICENSE)
