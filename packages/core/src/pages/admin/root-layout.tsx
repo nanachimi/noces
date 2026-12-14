@@ -1,7 +1,7 @@
 import { wedding } from "@noces/wedding";
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
-import { monogram } from "../../config";
+import type { CSSProperties, ReactNode } from "react";
+import { monogram, themeStyle } from "../../config";
 
 /*
  * Root layout of the back-office (outside next-intl: its own dictionary, the language of each
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function AdminRootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang={wedding.locales.default}>
+    <html lang={wedding.locales.default} style={themeStyle(wedding.theme.colors) as CSSProperties}>
       <body className="min-h-dvh bg-background text-text antialiased">{children}</body>
     </html>
   );

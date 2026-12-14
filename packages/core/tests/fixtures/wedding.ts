@@ -14,6 +14,13 @@ export const wedding = defineWedding({
     { id: "party", label: { fr: "Fête", en: "Party" }, celebrations: ["party"] },
   ],
   rsvp: { deadline: "2028-04-01" },
+  legal: {
+    publisher: "Alex R. et Robin T.",
+    contactEmail: "contact@example.com",
+    hosting: "Hébergeur Exemple, 1 rue Exemple, 75000 Paris",
+    databaseRegion: { fr: "Irlande (Union européenne)", en: "Ireland (European Union)" },
+    deletionDate: "2028-09-30",
+  },
 });
 
 export const modules = [];

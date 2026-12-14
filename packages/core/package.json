@@ -28,7 +28,9 @@
     "./pages/admin/codes/list": "./src/pages/admin/codes/list.tsx",
     "./pages/admin/codes/new": "./src/pages/admin/codes/new.tsx",
     "./pages/admin/codes/detail": "./src/pages/admin/codes/detail.tsx",
-    "./modules": "./src/modules.ts"
+    "./modules": "./src/modules.ts",
+    "./pages/legal/notice": "./src/pages/legal/notice.tsx",
+    "./pages/legal/privacy": "./src/pages/legal/privacy.tsx"
   },
   "scripts": {
     "lint": "eslint .",

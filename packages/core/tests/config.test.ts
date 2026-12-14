@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { celebrationsFor, defineWedding, monogram, pickText, type WeddingInput, WeddingConfigError } from "../src/config";
+import { celebrationsFor, contrastRatio, defineWedding, monogram, pickText, type WeddingInput, WeddingConfigError } from "../src/config";
 
 const base: WeddingInput = {
   id: "camille-sacha",
@@ -29,6 +29,13 @@ const base: WeddingInput = {
     { id: "evening", label: { fr: "Soirée", en: "Evening" }, celebrations: ["reception"] },
   ],
   rsvp: { deadline: "2028-04-30" },
+  legal: {
+    publisher: "Camille D. et Sacha M.",
+    contactEmail: "contact@example.com",
+    hosting: "Hébergeur Exemple",
+    databaseRegion: { fr: "Irlande", en: "Ireland" },
+    deletionDate: "2028-10-01",
+  },
 };
 
 const issues = (input: WeddingInput) => {
@@ -78,6 +85,24 @@ describe("defineWedding", () => {
     expect(issues({ ...base, rsvp: undefined })).toEqual(["rsvp: a celebration asks for an RSVP but no rsvp.deadline is set"]);
     expect(issues({ ...base, id: "Camille Sacha" })[0]).toMatch(/^id: /);
     expect(issues({ ...base, celebrations: [{ ...first!, time: "25:00" }] })[0]).toMatch(/^celebrations\.0\.time: /);
+  });
+});
+
+describe("theme and legal", () => {
+  it("default colours pass; a hard-to-read pair is refused; deletion after the wedding", () => {
+    expect(defineWedding(base).theme.colors.primary).toBe("#1f2a44");
+    expect(defineWedding({ ...base, theme: { colors: { accent: "#d4b483" } } }).theme.colors.accent).toBe("#d4b483");
+    expect(issues({ ...base, theme: { colors: { muted: "#bbbbbb" } } })).toEqual([
+      expect.stringMatching(/^theme\.colors: muted on background has a contrast of 1\.\d\d:1, 4\.5:1 at least$/),
+      expect.stringMatching(/^theme\.colors: muted on surface /),
+    ]);
+    expect(issues({ ...base, theme: { colors: { primary: "#zzzzzz" } } })[0]).toMatch(/^theme\.colors\.primary: /);
+    expect(issues({ ...base, legal: { ...base.legal, deletionDate: "2028-06-17" } })).toEqual(["legal.deletionDate: must come after the last celebration"]);
+  });
+
+  it("WCAG contrast ratio", () => {
+    expect(contrastRatio("#000000", "#ffffff")).toBeCloseTo(21, 5);
+    expect(contrastRatio("#ffffff", "#ffffff")).toBe(1);
   });
 });
 

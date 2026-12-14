@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { themeSchema } from "./theme";
 
 /*
  * The configuration of one wedding (one deployment, one database). Everything that differs from
@@ -71,6 +72,20 @@ export const weddingSchema = z.object({
   timeZone: z.string().min(1),
   celebrations: z.array(celebration).min(1),
   accessLevels: z.array(accessLevel).min(1),
+  theme: themeSchema,
+  /** Legal notice and privacy page (shown before the code too). */
+  legal: z.object({
+    /** Who publishes the site, as it should appear (first names and initials are enough). */
+    publisher: z.string().trim().min(1),
+    /** Contact for the legal notice and data requests. */
+    contactEmail: z.email(),
+    /** Host of the site, e.g. "Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, USA". */
+    hosting: z.string().trim().min(1),
+    /** Where the database is, e.g. { fr: "Irlande (Union européenne)", … }. */
+    databaseRegion: localized,
+    /** Day the guests' data is deleted after the wedding. */
+    deletionDate: isoDate,
+  }),
   privacy: z
     .object({
       /** Days the access-code attempts are kept (rate limiting), as stated on the privacy page. */

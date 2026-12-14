@@ -1,4 +1,5 @@
 import { type Wedding, type WeddingInput, weddingSchema } from "./schema";
+import { themeIssues } from "./theme";
 
 export class WeddingConfigError extends Error {
   constructor(readonly issues: string[]) {
@@ -39,6 +40,12 @@ function crossChecks(wedding: Wedding): string[] {
   });
   if (wedding.celebrations.some((c) => c.rsvp) && !wedding.rsvp) {
     issues.push("rsvp: a celebration asks for an RSVP but no rsvp.deadline is set");
+  }
+
+  issues.push(...themeIssues(wedding.theme.colors));
+  const lastCelebration = [...wedding.celebrations].sort((a, b) => b.date.localeCompare(a.date))[0];
+  if (lastCelebration && wedding.legal.deletionDate <= lastCelebration.date) {
+    issues.push("legal.deletionDate: must come after the last celebration");
   }
 
   // Every text in every supported language: parity is checked here, not discovered by guests.
