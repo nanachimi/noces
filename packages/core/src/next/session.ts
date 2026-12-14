@@ -54,10 +54,16 @@ export const getAccess = cache(async (): Promise<Access | null> => {
   }
 });
 
+/**
+ * Marker of an ended session (code deactivated or removed): the token is still validly signed, so
+ * proxy.ts would send the access screen back home; with this marker it serves the access screen.
+ */
+export const ENDED_PARAM = "ended";
+
 /** The session, or the access screen. */
 export async function requireAccess(locale: string): Promise<Access> {
   const access = await getAccess();
-  if (!access) redirect(localePath(locale, "/access"));
+  if (!access) redirect(localePath(locale, `/access?${ENDED_PARAM}=1`));
   return access;
 }
 

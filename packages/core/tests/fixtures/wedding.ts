@@ -15,3 +15,5 @@ export const wedding = defineWedding({
   ],
   rsvp: { deadline: "2028-04-01" },
 });
+
+export const modules = [];

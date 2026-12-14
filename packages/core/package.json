@@ -17,7 +17,18 @@
     "./pages/access": "./src/pages/access/page.tsx",
     "./ui": "./src/ui/index.ts",
     "./theme.css": "./src/theme.css",
-    "./db/migrate": "./src/db/migrate.ts"
+    "./db/migrate": "./src/db/migrate.ts",
+    "./admin": "./src/admin/index.ts",
+    "./pages/admin/root-layout": "./src/pages/admin/root-layout.tsx",
+    "./pages/admin/shell": "./src/pages/admin/shell.tsx",
+    "./pages/admin/login": "./src/pages/admin/login.tsx",
+    "./pages/admin/dashboard": "./src/pages/admin/dashboard.tsx",
+    "./pages/admin/journal": "./src/pages/admin/journal.tsx",
+    "./pages/admin/profile": "./src/pages/admin/profile.tsx",
+    "./pages/admin/codes/list": "./src/pages/admin/codes/list.tsx",
+    "./pages/admin/codes/new": "./src/pages/admin/codes/new.tsx",
+    "./pages/admin/codes/detail": "./src/pages/admin/codes/detail.tsx",
+    "./modules": "./src/modules.ts"
   },
   "scripts": {
     "lint": "eslint .",
