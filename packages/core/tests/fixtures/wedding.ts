@@ -1,0 +1,17 @@
+import { defineWedding } from "../../src/config";
+
+export const wedding = defineWedding({
+  id: "test-wedding",
+  couple: { partners: [{ firstName: "Alex" }, { firstName: "Robin" }] },
+  locales: { default: "fr", supported: ["fr", "en"] },
+  timeZone: "Europe/Paris",
+  celebrations: [
+    { id: "civil", kind: "civil", title: { fr: "Civil", en: "Civil" }, date: "2028-05-12", venue: { city: "Nantes", country: "France" } },
+    { id: "party", kind: "reception", title: { fr: "Fête", en: "Party" }, date: "2028-05-13", venue: { city: "Nantes", country: "France" }, rsvp: true },
+  ],
+  accessLevels: [
+    { id: "all", label: { fr: "Tout", en: "All" }, celebrations: ["civil", "party"] },
+    { id: "party", label: { fr: "Fête", en: "Party" }, celebrations: ["party"] },
+  ],
+  rsvp: { deadline: "2028-04-01" },
+});
