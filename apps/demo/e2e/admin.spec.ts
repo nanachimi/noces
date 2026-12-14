@@ -51,7 +51,7 @@ test("collective codes: create, then the code opens the site; rename, change, di
   await nameForm.getByLabel("Prénom").fill("Noé");
   await nameForm.getByLabel("Nom", { exact: true }).fill("Essai");
   await nameForm.getByRole("button", { name: "Entrer" }).click();
-  await expect(guestPage.getByTestId("celebrations").getByRole("listitem")).toHaveText(["Cérémonie · 2028-06-17 · Talloires"]);
+  await expect(guestPage.getByTestId("celebrations").getByRole("heading")).toHaveText(["Cérémonie"]);
   // A guest session gives no access to the back-office.
   await guestPage.goto("/admin");
   await expect(guestPage).toHaveURL(/\/admin\/login$/);

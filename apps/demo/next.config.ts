@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   // Noces packages are published as TypeScript sources.
-  transpilePackages: ["@noces/core"],
+  transpilePackages: ["@noces/core", "@noces/content"],
   turbopack: {
     // Packages read this wedding's configuration through "@noces/wedding".
     resolveAlias: { "@noces/wedding": "./wedding.config.ts" },

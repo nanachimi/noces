@@ -22,11 +22,8 @@ test("a wrong code is refused; a test code opens the whole wedding and goes back
   await expect(page.getByTestId("gate-code").getByRole("alert")).toHaveText("Ce code n’est pas reconnu. Vérifiez votre invitation et réessayez.");
   await enter(page, E2E.code.toLowerCase());
   await expect(page).toHaveURL(/\/fr$/);
-  await expect(page.getByTestId("celebrations").getByRole("listitem")).toHaveText([
-    "Mariage civil · 2028-06-16 · Annecy",
-    "Cérémonie · 2028-06-17 · Talloires",
-    "Réception · 2028-06-17 · Talloires",
-  ]);
+  await expect(page.getByTestId("celebrations").getByRole("heading")).toHaveText(["Mariage civil", "Cérémonie", "Réception"]);
+  await expect(page.getByTestId("home-dates")).toHaveText("16 juin · 17 juin 2028");
   // With a session, the access screen sends home.
   await page.goto("/fr/acces");
   await expect(page).toHaveURL(/\/fr$/);
@@ -35,10 +32,10 @@ test("a wrong code is refused; a test code opens the whole wedding and goes back
 test("an access level only receives its celebrations, decided on the server", async ({ page }) => {
   await page.goto("/fr/acces");
   await enter(page, E2E.ceremonyCode);
-  await expect(page.getByTestId("celebrations").getByRole("listitem")).toHaveText(["Cérémonie · 2028-06-17 · Talloires"]);
+  await expect(page.getByTestId("celebrations").getByRole("heading")).toHaveText(["Cérémonie"]);
+  await expect(page.getByTestId("home-dates")).toHaveText("17 juin 2028");
   const html = await page.content();
-  expect(html).not.toContain("Annecy");
-  expect(html).not.toContain("Réception");
+  for (const hidden of ["Mariage civil", "Hôtel de Ville", "16 juin", "Réception"]) expect(html).not.toContain(hidden);
 });
 
 test("an ordinary collective code asks for a first and last name before opening", async ({ page }) => {
@@ -63,8 +60,8 @@ test("translated addresses and language switch; signing out closes the session",
   await page.getByLabel("Invitation code").fill(E2E.code);
   await page.getByRole("button", { name: "Enter" }).click();
   await expect(page).toHaveURL(/\/en$/);
-  await expect(page.getByTestId("celebrations").getByRole("listitem").first()).toHaveText("Civil ceremony · 2028-06-16 · Annecy");
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page.getByTestId("celebrations").getByRole("heading").first()).toHaveText("Civil ceremony");
+  await page.getByRole("button", { name: "Sign out" }).first().click();
   await expect(page).toHaveURL(/\/en\/access$/);
   await page.goto("/en");
   await expect(page).toHaveURL(/\/en\/access/);

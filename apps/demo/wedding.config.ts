@@ -1,5 +1,7 @@
+import { contentModule } from "@noces/content/module";
 import { defineWedding } from "@noces/core/config";
 import type { NocesModule } from "@noces/core/modules";
+import { content } from "./content";
 
 /*
  * Camille & Sacha: a fictitious couple, places and dates, used to develop and test Noces.
@@ -17,7 +19,7 @@ export const wedding = defineWedding({
       title: { fr: "Mariage civil", de: "Standesamtliche Trauung", en: "Civil ceremony" },
       date: "2028-06-16",
       time: "15:00",
-      venue: { name: "Hôtel de Ville", city: "Annecy", country: "France", confirmed: false },
+      venue: { name: "Hôtel de Ville", address: "Place de l’Hôtel-de-Ville, 74000", city: "Annecy", country: "France", confirmed: true },
     },
     {
       id: "ceremony",
@@ -58,5 +60,5 @@ export const wedding = defineWedding({
   },
 });
 
-/** Modules of this wedding, in dependency order (none yet: they arrive from phase 2). */
-export const modules: NocesModule[] = [];
+/** Modules of this wedding, in dependency order. */
+export const modules: NocesModule[] = [contentModule(wedding, content)];

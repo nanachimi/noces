@@ -3,6 +3,7 @@
 
 /* Classes used by Noces packages (TypeScript sources). */
 @source "../node_modules/@noces/core/src";
+@source "../node_modules/@noces/content/src";
 
 body {
   background: var(--color-background);
