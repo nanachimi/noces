@@ -160,7 +160,7 @@ export const content: ContentInput = {
         items: [
           {
             id: "diet",
-            question: t("Je suis un régime particulier, comment faire ?", "Ich habe besondere Ernährungsbedürfnisse, was tun?", "I have dietary requirements, what should I do?"),
+            question: t("J’ai un régime alimentaire particulier, comment faire ?", "Ich habe besondere Ernährungsbedürfnisse, was tun?", "I have dietary requirements, what should I do?"),
             answer: [
               {
                 type: "paragraph",

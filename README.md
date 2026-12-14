@@ -51,7 +51,7 @@ export const modules = [contentModule(wedding, content)];
 
 Photos go in the app's `private/` folder (never `public/`); `pnpm images` generates their variants, served only to sessions allowed to see them.
 
-See [docs/PLAN.md](docs/PLAN.md) for the roadmap.
+To try the demo and set up a wedding, read the [guide](docs/GUIDE.md). See [docs/PLAN.md](docs/PLAN.md) for the roadmap.
 
 ## Development
 
