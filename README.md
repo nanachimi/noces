@@ -2,7 +2,7 @@
 
 An open-source, modular framework for **private wedding websites**: one site per wedding, behind an access code, in several languages, with an admin back-office for the couple.
 
-> Status: early development (phase 0). Not ready for a real wedding yet.
+> Status: early development (phase 2 of 8: core and content). Not ready for a real wedding yet.
 
 ## What it does (target)
 
@@ -18,7 +18,8 @@ An open-source, modular framework for **private wedding websites**: one site per
 One deployment and one database per wedding. This repository contains the framework packages and a fictitious demo wedding:
 
 ```
-packages/core     wedding configuration, access, back-office shell (@noces/core)
+packages/core     wedding configuration, access, guest-site layout, back-office shell (@noces/core)
+packages/content  home, programme and calendar files, practical info, contacts, FAQ, gallery, story (@noces/content)
 apps/demo         "Camille & Sacha", a fictitious wedding used for development and tests
 ```
 
@@ -38,6 +39,17 @@ export const wedding = defineWedding({
   accessLevels: [/* … */],
 });
 ```
+
+Modules are listed next to it, each with its own configuration, validated against the wedding:
+
+```ts
+import { contentModule } from "@noces/content/module";
+import { content } from "./content"; // programme details, FAQ, gallery… in every language
+
+export const modules = [contentModule(wedding, content)];
+```
+
+Photos go in the app's `private/` folder (never `public/`); `pnpm images` generates their variants, served only to sessions allowed to see them.
 
 See [docs/PLAN.md](docs/PLAN.md) for the roadmap.
 

@@ -14,7 +14,8 @@
 | Path | Content |
 |---|---|
 | `packages/core` | Configuration (`defineWedding`), then access, sessions, i18n, theme, back-office shell, legal pages, notifications |
-| `packages/<module>` | One package per module (from phase 2) |
+| `packages/content` | Content module: home, programme and calendar files, practical information, contacts, FAQ, gallery, story, private pictures |
+| `packages/<module>` | One package per module |
 | `apps/demo` | Fictitious wedding "Camille & Sacha": development, end-to-end tests, screenshots |
 | `packages/create-noces` | `npx create-noces`: scaffolds a new wedding repository (phase 8) |
 
@@ -26,7 +27,7 @@ Module pages reach a wedding app through small generated route files that re-exp
 |---|---|---|
 | 0 | Repository | Monorepo, tooling, CI, licence, configuration schema, demo wedding ✅ |
 | 1 | Core | Collective access codes, sessions, `proxy.ts` gate, access levels, i18n (fr, de, en) with translated addresses, theme from the configuration with WCAG contrast checks, back-office (accounts, collective codes, journal, profile, language), legal pages ✅ (personal links move to phase 3 with invitations) |
-| 2 | Content | Programme and calendar files, practical information, FAQ, gallery, story, contacts |
+| 2 | Content | Home, programme and calendar files, practical information, contacts, FAQ, gallery, story; private pictures with generated variants; guest-site layout and menu from the modules ✅ |
 | 3 | Guests | Invitations per household, personal links, RSVP for the celebrations that ask for it, number of adults, children |
 | 4 | Menu | Caterer menu as configuration: courses, "pick one" and "compose" groups, options, allergens, caterer totals and export |
 | 5 | Payments | Gift funds with Kolekado by default (embedded collection widget, payment in a Kolekado window), direct Stripe Checkout as an alternative provider; paid lodging (Stripe) |
