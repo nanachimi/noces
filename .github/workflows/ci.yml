@@ -11,6 +11,20 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: noces
+          POSTGRES_PASSWORD: noces
+          POSTGRES_DB: noces_test
+        ports:
+          - 54331:5432
+        options: >-
+          --health-cmd "pg_isready -U noces -d noces_test"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 20
     steps:
       - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v4

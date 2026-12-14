@@ -1,8 +1,14 @@
 import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
 
 const nextConfig: NextConfig = {
+  cacheComponents: true,
   // Noces packages are published as TypeScript sources.
   transpilePackages: ["@noces/core"],
+  turbopack: {
+    // Packages read this wedding's configuration through "@noces/wedding".
+    resolveAlias: { "@noces/wedding": "./wedding.config.ts" },
+  },
 };
 
-export default nextConfig;
+export default createNextIntlPlugin("./i18n/request.ts")(nextConfig);

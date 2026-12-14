@@ -22,6 +22,8 @@ packages/core     wedding configuration, access, back-office shell (@noces/core)
 apps/demo         "Camille & Sacha", a fictitious wedding used for development and tests
 ```
 
+Packages read the wedding's configuration through the `@noces/wedding` alias, which every wedding app points at its own file (tsconfig `paths` and `turbopack.resolveAlias` in `next.config.ts`). Pages live in the packages; the app re-exports them in one-line route files.
+
 Each wedding is configured in a single typed file, `wedding.config.ts`, validated at start-up:
 
 ```ts
@@ -43,10 +45,16 @@ See [docs/PLAN.md](docs/PLAN.md) for the roadmap.
 
 Requirements: Node.js 22.12+ (24 recommended), pnpm 12.
 
+Requirements also include Docker (local Postgres).
+
 ```sh
 pnpm install
-pnpm dev          # demo wedding on http://localhost:3200
-pnpm check        # lint, typecheck, unit and end-to-end tests
+pnpm db:up                                   # Postgres 17 on port 54331 (databases noces and noces_test)
+cp apps/demo/.env.example apps/demo/.env.local   # then set SESSION_SECRET (openssl rand -base64 48)
+pnpm db:migrate
+pnpm --filter @noces/demo code:create --code "DEMO-2028" --level everyone --test
+pnpm dev                                     # demo wedding on http://localhost:3200
+pnpm check                                   # lint, typecheck, unit and end-to-end tests
 ```
 
 ## Credits

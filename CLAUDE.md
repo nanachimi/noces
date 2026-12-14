@@ -12,8 +12,15 @@ Open-source (MIT) framework for private wedding websites. Plan: `docs/PLAN.md`. 
 - Accessibility: WCAG AA contrast, visible focus, labels, 44 px touch targets, `prefers-reduced-motion`.
 - Code, comments and docs in English.
 
+## Architecture
+- `@noces/wedding`: alias to the app's `wedding.config.ts` (declared in `packages/core/src/types/wedding.d.ts`; tests alias it to `tests/fixtures/wedding.ts`).
+- Database: each package owns its schema and SQL migrations (`drizzle/`, `pnpm db:generate --name <name>` inside the package) with its own history table `__noces_<name>`; the app applies them in order (`migrateWedding`). Core never references a module.
+- Access: collective codes (argon2id hash + encrypted copy), sessions signed with the wedding id as issuer, access level read again from the database on every request (`getAccess`, `requireAccess`), `createNocesProxy` as the only gate.
+- i18n: languages Noces ships (`UI_LOCALES`: fr, de, en); messages per package in TypeScript (`src/i18n/messages/<locale>.ts`, same keys enforced by the type and the tests, namespace = package name); translated addresses in `PATHNAMES`.
+- UI: Tailwind CSS 4 classes on the tokens of `packages/core/src/theme.css` only (`bg-primary`, `text-on-primary`, `text-muted`…).
+
 ## Workflow
 - Commits on `main`, small and conventional (`feat:`, `fix:`, `docs:`, `chore:`); annotated tag `vX.Y.Z` at the end of each phase.
 - `pnpm check` (lint, typecheck, unit, end-to-end) green before every push.
 - Packages are TypeScript sources consumed with `transpilePackages`.
-- Demo app: dev on port 3200, end-to-end server on port 3201.
+- Demo app: dev on port 3200, end-to-end server on port 3201, Postgres on port 54331 (`pnpm db:up`).

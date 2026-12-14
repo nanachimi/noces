@@ -1,0 +1,24 @@
+# Local Postgres for development and end-to-end tests (production: any managed Postgres).
+#   docker compose up -d --wait
+#   DATABASE_URL=postgres://noces:noces@localhost:54331/noces            (development)
+#   E2E_DATABASE_URL=postgres://noces:noces@localhost:54331/noces_test   (Playwright)
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: noces
+      POSTGRES_PASSWORD: noces
+      POSTGRES_DB: noces
+    ports:
+      - "54331:5432"
+    volumes:
+      - noces-pgdata:/var/lib/postgresql/data
+      - ./docker/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U noces -d noces"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  noces-pgdata:

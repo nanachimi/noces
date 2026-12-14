@@ -1,0 +1,11 @@
+@import "tailwindcss";
+@import "@noces/core/theme.css";
+
+/* Classes used by Noces packages (TypeScript sources). */
+@source "../node_modules/@noces/core/src";
+
+body {
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: var(--font-body);
+}
