@@ -1,4 +1,5 @@
 import { defineWedding } from "@noces/core/config";
+import type { NocesModule } from "@noces/core/modules";
 
 /*
  * Camille & Sacha: a fictitious couple, places and dates, used to develop and test Noces.
@@ -49,3 +50,6 @@ export const wedding = defineWedding({
   ],
   rsvp: { deadline: "2028-04-30" },
 });
+
+/** Modules of this wedding, in dependency order (none yet: they arrive from phase 2). */
+export const modules: NocesModule[] = [];

@@ -1,5 +1,6 @@
 import { encryptCode, hashCode } from "@noces/core/access";
-import { accessCodeEntries, accessCodes, accessLog, coreMigrations } from "@noces/core/db";
+import { hashPassword } from "@noces/core/admin";
+import { accessCodeEntries, accessCodes, accessLog, adminAuditLog, adminLoginLog, adminUsers, coreMigrations } from "@noces/core/db";
 import { migrateWedding } from "@noces/core/db/migrate";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
@@ -23,6 +24,15 @@ export default async function globalSetup() {
       { label: "E2E", level: "everyone", codeHash: await hashCode(E2E.code), codeCipher: encryptCode(E2E.code), isTest: true },
       { label: "E2E Cérémonie", level: "ceremony-only", codeHash: await hashCode(E2E.ceremonyCode), isTest: true },
       { label: "Famille E2E", level: "everyone", codeHash: await hashCode(E2E.namedCode) },
+    ]);
+    await db.delete(adminAuditLog);
+    await db.delete(adminLoginLog);
+    await db.delete(adminUsers);
+    await db.insert(adminUsers).values([
+      { email: E2E.adminEmail, name: "Admin Essai", passwordHash: await hashPassword(E2E.adminPassword), locale: "fr" },
+      ...(await Promise.all(
+        E2E.projects.map(async (project) => ({ email: E2E.adminDeEmail(project), name: "Konto Deutsch", passwordHash: await hashPassword(E2E.adminPassword), locale: "de" })),
+      )),
     ]);
   } finally {
     await client.end();

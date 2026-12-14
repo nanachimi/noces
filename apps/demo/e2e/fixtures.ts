@@ -9,4 +9,9 @@ export const E2E = {
   ceremonyCode: "CEREMONIE-E2E",
   /** Ordinary code: first and last name asked after it. */
   namedCode: "FAMILLE-E2E",
+  adminEmail: "admin@example.com",
+  /** German account, one per Playwright project (its test changes the account's language). */
+  adminDeEmail: (project: string) => `konto-${project}@example.com`,
+  projects: ["mobile", "desktop"],
+  adminPassword: "e2e-admin-password-0123",
 } as const;

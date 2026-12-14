@@ -14,7 +14,8 @@
     "e2e": "playwright test",
     "e2e:install": "playwright install chromium webkit",
     "db:migrate": "tsx --env-file-if-exists=.env.local scripts/migrate.ts",
-    "code:create": "tsx --env-file-if-exists=.env.local scripts/create-code.ts"
+    "code:create": "tsx --env-file-if-exists=.env.local scripts/create-code.ts",
+    "admin:create": "tsx --env-file-if-exists=.env.local scripts/admin-create.ts"
   },
   "dependencies": {
     "@noces/core": "workspace:*",

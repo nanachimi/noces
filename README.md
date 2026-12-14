@@ -53,7 +53,8 @@ pnpm db:up                                   # Postgres 17 on port 54331 (databa
 cp apps/demo/.env.example apps/demo/.env.local   # then set SESSION_SECRET (openssl rand -base64 48)
 pnpm db:migrate
 pnpm --filter @noces/demo code:create --code "DEMO-2028" --level everyone --test
-pnpm dev                                     # demo wedding on http://localhost:3200
+pnpm --filter @noces/demo admin:create --email you@example.com --name "Your Name"   # back-office account, password shown once
+pnpm dev                                     # demo wedding on http://localhost:3200, back-office on /admin
 pnpm check                                   # lint, typecheck, unit and end-to-end tests
 ```
 

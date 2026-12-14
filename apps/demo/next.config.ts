@@ -3,6 +3,7 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  partialPrefetching: true,
   // Noces packages are published as TypeScript sources.
   transpilePackages: ["@noces/core"],
   turbopack: {
