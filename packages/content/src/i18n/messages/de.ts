@@ -1,0 +1,62 @@
+import type { ContentMessages } from "./fr";
+
+export const de: ContentMessages = {
+  content: {
+    nav: { programme: "Programm", info: "Praktische Infos", faq: "FAQ", gallery: "Galerie", story: "Unsere Geschichte" },
+    home: {
+      eyebrow: "Wir heiraten",
+      celebrationsTitle: "Die Feiern",
+      seeProgramme: "Zum Programm",
+      exploreTitle: "Mehr entdecken",
+      pages: {
+        programme: "Uhrzeiten, Orte und Ablauf jeder Feier.",
+        info: "Anreise, Unterkünfte und Ansprechpersonen.",
+        faq: "Antworten auf die häufigsten Fragen.",
+        gallery: "Ein paar Fotos, die wir mit Ihnen teilen.",
+        story: "Wie alles begann.",
+      },
+    },
+    celebration: {
+      timeToConfirm: "Uhrzeit folgt",
+      startsAt: "Um {time} Uhr",
+      venueLabel: "Ort",
+      venueToConfirm: "Genauer Ort folgt",
+    },
+    maps: { google: "Google Maps", apple: "Apple Karten", openIn: "{place} in {app} öffnen" },
+    programme: {
+      metaTitle: "Programm",
+      title: "Programm",
+      stepsTitle: "Ablauf",
+      dressCode: "Kleidung",
+      addToCalendar: "In meinen Kalender",
+      addToCalendarHint: ".ics-Datei für Apple Kalender, Google Kalender, Outlook …",
+      addToCalendarAllDay: "Solange die Uhrzeit nicht feststeht, wird der ganze Tag eingetragen.",
+    },
+    calendar: { startsAt: "Treffpunkt um {time} Uhr", timeToConfirm: "Uhrzeit folgt" },
+    info: {
+      metaTitle: "Praktische Infos",
+      title: "Praktische Infos",
+      toc: "Auf dieser Seite",
+      venues: "Anreise zu den Feiern",
+      contacts: "Kontakte",
+      call: "Anrufen",
+      callLabel: "{name} anrufen",
+      whatsapp: "WhatsApp",
+      whatsappLabel: "{name} über WhatsApp schreiben",
+      email: "E-Mail",
+      emailLabel: "{name} eine E-Mail schreiben",
+    },
+    faq: { metaTitle: "Häufige Fragen", title: "Häufige Fragen", toc: "Themen" },
+    gallery: {
+      metaTitle: "Galerie",
+      title: "Galerie",
+      open: "Foto {number} von {total} vergrößern",
+      dialog: "Foto {number} von {total}",
+      close: "Schließen",
+      previous: "Vorheriges Foto",
+      next: "Nächstes Foto",
+      credit: "Fotos: {credit}",
+    },
+    blocks: { newTab: "(öffnet in einem neuen Tab)", website: "Website", call: "Anrufen" },
+  },
+};

@@ -1,0 +1,55 @@
+{
+  "name": "@noces/content",
+  "version": "0.0.0",
+  "description": "Content module of Noces: home, programme and calendar files, practical information, contacts, FAQ, gallery, story.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./module": "./src/module.ts",
+    "./config": "./src/config.ts",
+    "./images/build": "./src/images/build.ts",
+    "./pages/home": "./src/pages/home.tsx",
+    "./pages/programme": "./src/pages/programme.tsx",
+    "./pages/info": "./src/pages/info.tsx",
+    "./pages/faq": "./src/pages/faq.tsx",
+    "./pages/gallery": "./src/pages/gallery.tsx",
+    "./pages/story": "./src/pages/story.tsx",
+    "./routes/calendar": "./src/routes/calendar.ts",
+    "./routes/private": "./src/routes/private.ts",
+    "./visibility": "./src/visibility.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@noces/core": "workspace:*",
+    "next-intl": "^4.14.9",
+    "server-only": "^0.0.1",
+    "sharp": "^0.35.6",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "next": "16.4.5",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "typescript": "^5",
+    "typescript-eslint": "^8",
+    "vitest": "^5.1.0"
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "peerDependencies": {
+    "next": "^16.4.5",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
+  }
+}

@@ -1,0 +1,62 @@
+export const fr = {
+  content: {
+    nav: { programme: "Programme", info: "Infos pratiques", faq: "FAQ", gallery: "Galerie", story: "Notre histoire" },
+    home: {
+      eyebrow: "Nous nous marions",
+      celebrationsTitle: "Les célébrations",
+      seeProgramme: "Voir le programme",
+      exploreTitle: "À découvrir",
+      pages: {
+        programme: "Horaires, lieux et déroulé de chaque célébration.",
+        info: "Accès, hébergements et personnes à contacter.",
+        faq: "Les réponses aux questions les plus fréquentes.",
+        gallery: "Quelques photos à partager avec vous.",
+        story: "Comment tout a commencé.",
+      },
+    },
+    celebration: {
+      timeToConfirm: "Horaire à confirmer",
+      startsAt: "À {time}",
+      venueLabel: "Lieu",
+      venueToConfirm: "Lieu exact à confirmer",
+    },
+    maps: { google: "Google Maps", apple: "Plans d’Apple", openIn: "Ouvrir {place} dans {app}" },
+    programme: {
+      metaTitle: "Programme",
+      title: "Programme",
+      stepsTitle: "Déroulé",
+      dressCode: "Tenue",
+      addToCalendar: "Ajouter à mon agenda",
+      addToCalendarHint: "Fichier .ics pour Apple Calendar, Google Agenda, Outlook…",
+      addToCalendarAllDay: "La journée entière est ajoutée tant que l’horaire n’est pas confirmé.",
+    },
+    calendar: { startsAt: "Rendez-vous à {time}", timeToConfirm: "Horaire à confirmer" },
+    info: {
+      metaTitle: "Infos pratiques",
+      title: "Infos pratiques",
+      toc: "Sur cette page",
+      venues: "Se rendre aux célébrations",
+      contacts: "Contacts",
+      call: "Appeler",
+      callLabel: "Appeler {name}",
+      whatsapp: "WhatsApp",
+      whatsappLabel: "Écrire à {name} sur WhatsApp",
+      email: "E-mail",
+      emailLabel: "Écrire un e-mail à {name}",
+    },
+    faq: { metaTitle: "Questions fréquentes", title: "Questions fréquentes", toc: "Rubriques" },
+    gallery: {
+      metaTitle: "Galerie",
+      title: "Galerie",
+      open: "Agrandir la photo {number} sur {total}",
+      dialog: "Photo {number} sur {total}",
+      close: "Fermer",
+      previous: "Photo précédente",
+      next: "Photo suivante",
+      credit: "Photos : {credit}",
+    },
+    blocks: { newTab: "(s’ouvre dans un nouvel onglet)", website: "Site web", call: "Appeler" },
+  },
+};
+
+export type ContentMessages = typeof fr;

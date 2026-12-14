@@ -1,0 +1,62 @@
+import type { ContentMessages } from "./fr";
+
+export const en: ContentMessages = {
+  content: {
+    nav: { programme: "Programme", info: "Practical info", faq: "FAQ", gallery: "Gallery", story: "Our story" },
+    home: {
+      eyebrow: "We are getting married",
+      celebrationsTitle: "The celebrations",
+      seeProgramme: "See the programme",
+      exploreTitle: "Explore",
+      pages: {
+        programme: "Times, places and running order of each celebration.",
+        info: "Getting there, where to stay and who to contact.",
+        faq: "Answers to the most frequent questions.",
+        gallery: "A few photos to share with you.",
+        story: "How it all began.",
+      },
+    },
+    celebration: {
+      timeToConfirm: "Time to be confirmed",
+      startsAt: "At {time}",
+      venueLabel: "Venue",
+      venueToConfirm: "Exact venue to be confirmed",
+    },
+    maps: { google: "Google Maps", apple: "Apple Maps", openIn: "Open {place} in {app}" },
+    programme: {
+      metaTitle: "Programme",
+      title: "Programme",
+      stepsTitle: "Running order",
+      dressCode: "Dress code",
+      addToCalendar: "Add to my calendar",
+      addToCalendarHint: ".ics file for Apple Calendar, Google Calendar, Outlook…",
+      addToCalendarAllDay: "The whole day is added until the time is confirmed.",
+    },
+    calendar: { startsAt: "Meet at {time}", timeToConfirm: "Time to be confirmed" },
+    info: {
+      metaTitle: "Practical information",
+      title: "Practical information",
+      toc: "On this page",
+      venues: "Getting to the celebrations",
+      contacts: "Contacts",
+      call: "Call",
+      callLabel: "Call {name}",
+      whatsapp: "WhatsApp",
+      whatsappLabel: "Message {name} on WhatsApp",
+      email: "E-mail",
+      emailLabel: "E-mail {name}",
+    },
+    faq: { metaTitle: "Frequently asked questions", title: "Frequently asked questions", toc: "Topics" },
+    gallery: {
+      metaTitle: "Gallery",
+      title: "Gallery",
+      open: "Enlarge photo {number} of {total}",
+      dialog: "Photo {number} of {total}",
+      close: "Close",
+      previous: "Previous photo",
+      next: "Next photo",
+      credit: "Photos: {credit}",
+    },
+    blocks: { newTab: "(opens in a new tab)", website: "Website", call: "Call" },
+  },
+};
