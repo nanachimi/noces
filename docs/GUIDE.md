@@ -4,10 +4,10 @@ For the person who sets up a wedding with Noces: one of the couple, a friend who
 
 | Available now | Coming |
 |---|---|
-| Access by collective codes or personal links, access levels, sessions | Caterer menu (phase 4) |
-| Invitations per household, RSVP per celebration, answers and CSV export | Gift funds, paid lodging (phase 5) |
-| Guest site in fr, de and en with translated addresses | Guest photos (phase 6), animated invitation (phase 7) |
-| Home, programme and calendar files, practical info, contacts, FAQ, gallery, story | `npx create-noces` and a deployment guide (phase 8) |
+| Access by collective codes or personal links, access levels, sessions | Hosted service: one platform for many weddings, set up in the browser (phases 4–8) |
+| Invitations per household, RSVP per celebration, answers and CSV export | Reusable components, themes and pages made of blocks (phases 5–6) |
+| Guest site in fr, de and en with translated addresses | Caterer menu (9), gift funds and lodging (10), guest photos (11), animated invitation (12) |
+| Home, programme and calendar files, practical info, contacts, FAQ, gallery, story | Self-hosting guide (phase 13) |
 | Private pictures, shown only to the guests allowed to see them | |
 | Back-office: accounts, collective codes, invitations, answers, journal | |
 | Legal notice and privacy pages, colours checked for contrast | |
@@ -53,7 +53,7 @@ Everything is checked when the site starts: a wrong date, a missing translation 
 
 ## 3. Start your own wedding
 
-Until `npx create-noces` exists (phase 8):
+Until weddings are set up in the browser (phase 6):
 
 1. Make a **private** copy of the repository. This public repository never holds a real couple's names, places, phone numbers or pictures.
 2. Copy `apps/demo` to `apps/<your-wedding>` and change the `name` in its `package.json`, e.g. `@noces/our-wedding`.
@@ -180,4 +180,4 @@ The guests module (`guestsModule(wedding)`) adds "Invitations" and "Replies" to 
 - Try every access level with a test code, and a personal link with a test invitation, on a phone and on a computer.
 - Run `pnpm check`.
 
-Deployment (hosting, production database, domain) will be documented in phase 8.
+The hosted service opens in phase 8; self-hosting will be documented in phase 13.

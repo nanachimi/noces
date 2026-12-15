@@ -1,8 +1,8 @@
 # Noces
 
-An open-source, modular framework for **private wedding websites**: one site per wedding, behind an access code, in several languages, with an admin back-office for the couple.
+An open-source platform for **private wedding websites**: each couple sets up their site in the browser, behind an access code, in several languages, with a back-office to manage guests. The same code runs the hosted service and can be self-hosted.
 
-> Status: early development (phase 3 of 8: core, content, guests and RSVP). Not ready for a real wedding yet.
+> Status: early development. Phases 0–3 (core, content, guests and RSVP) are done as a one-wedding-per-deployment framework; phase 4 turns it into a multi-wedding platform (see [docs/PLAN.md](docs/PLAN.md)). Not ready for a real wedding yet.
 
 ## What it does (target)
 
@@ -15,7 +15,7 @@ An open-source, modular framework for **private wedding websites**: one site per
 
 ## Architecture
 
-One deployment and one database per wedding. This repository contains the framework packages and a fictitious demo wedding:
+Today (v0.3.0): one deployment and one database per wedding; phase 4 moves to one platform serving many weddings, each isolated by `wedding_id`. This repository contains the packages and a fictitious demo wedding:
 
 ```
 packages/core     wedding configuration, access, guest-site layout, back-office shell (@noces/core)

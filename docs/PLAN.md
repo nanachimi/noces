@@ -1,43 +1,54 @@
 # Noces — plan
 
+## Direction (15 Dec 2026)
+
+Noces becomes a **hosted service** for couples who do not write code: one platform serves many wedding sites, each couple sets up everything in the browser and pays **once per wedding**. The repository **stays open source (MIT)**: the same code runs the hosted service and can be self-hosted. Phases 0 to 3 were built for "one deployment per wedding" (decision 2); phase 4 turns that foundation into a multi-wedding platform before any new module is added. The platform's domain name is not chosen yet: the code reads it from `NOCES_ROOT_DOMAIN`.
+
 ## Principles
 
-- **One wedding = one deployment + one database.** No multi-tenant platform: each couple's data is isolated by construction.
-- **Configuration, not code.** Everything specific to a couple (names, languages, celebrations, access levels, deadlines, theme, enabled modules) lives in `wedding.config.ts` and the content files of the wedding app. The framework never contains a real couple's data.
-- **Modules.** Each feature is a package (`@noces/<module>`) declaring its pages, admin pages, navigation entries, database tables, messages and settings. A wedding enables the modules it needs.
-- **Security first.** Everything is private behind a session; visibility is decided on the server; every server action re-checks the session.
-- **Never invent facts.** Times, addresses and dishes come from the configuration; missing means "to be confirmed".
+- **Many weddings, one platform, data isolated by construction.** Every row belongs to a wedding (`wedding_id`); every query goes through a wedding-scoped access layer, Postgres row-level security enforces it a second time, and tests prove a session of one wedding never reaches another's data.
+- **Configuration in the back-office, not in code.** Everything specific to a couple (names, languages, celebrations, access levels, deadlines, theme, pages, enabled modules) is stored per wedding and validated by the same schema as today (`defineWedding`); `wedding.config.ts` remains as an import format (demo, tests, self-hosting).
+- **Reusable, customisable components.** One component library (`@noces/ui`) used by the guest site and the back-office, styled only through theme tokens; guest pages are made of blocks the couple adds, orders and configures; developers can replace or add a block in code.
+- **Modules.** Each feature is a package (`@noces/<module>`) declaring its tables, messages, pages, blocks, menu entries and settings; a wedding enables the modules it needs from its back-office.
+- **Security first.** Everything is private behind a session; visibility is decided on the server; every server action re-checks the session and the wedding.
+- **Never invent facts.** Times, addresses and dishes come from what the couple entered; missing means "to be confirmed".
 - **Accessibility and languages.** WCAG AA, mobile first, full language parity checked by the tests.
+- **Privacy.** The couple is the controller of their guests' data, the operator is its processor: data processing agreement, hosting in the EU, deletion after the wedding.
 
-## Repository layout
+## Repository layout (target)
 
 | Path | Content |
 |---|---|
-| `packages/core` | Configuration (`defineWedding`), then access, sessions, i18n, theme, back-office shell, legal pages, notifications |
-| `packages/content` | Content module: home, programme and calendar files, practical information, contacts, FAQ, gallery, story, private pictures |
-| `packages/guests` | Guests module: invitations per household and their personal links, RSVP, answers in the back-office |
+| `packages/core` | Configuration schema, weddings and tenancy, access, sessions, i18n, theme, back-office shell, legal pages |
+| `packages/ui` | Component library on theme tokens, theme presets, block framework, component catalogue |
+| `packages/content` | Content blocks: home, programme and calendar files, practical information, contacts, FAQ, gallery, story, private pictures |
+| `packages/guests` | Invitations per household and their personal links, RSVP, answers in the back-office |
+| `packages/platform` | Sign-up, couple accounts and co-organisers, onboarding, super-admin, billing, data lifecycle |
 | `packages/<module>` | One package per module |
-| `apps/demo` | Fictitious wedding "Camille & Sacha": development, end-to-end tests, screenshots |
-| `packages/create-noces` | `npx create-noces`: scaffolds a new wedding repository (phase 8) |
-
-Module pages reach a wedding app through small generated route files that re-export the module's pages, so Next.js keeps static rendering and Cache Components.
+| `apps/web` | The service: platform pages on the root domain, wedding sites on `<slug>.<root domain>` (later custom domains) |
+| `apps/demo` → seed | "Camille & Sacha", fictitious wedding imported into the database for development, end-to-end tests and screenshots |
 
 ## Phases
 
 | # | Phase | Content |
 |---|---|---|
 | 0 | Repository | Monorepo, tooling, CI, licence, configuration schema, demo wedding ✅ |
-| 1 | Core | Collective access codes, sessions, `proxy.ts` gate, access levels, i18n (fr, de, en) with translated addresses, theme from the configuration with WCAG contrast checks, back-office (accounts, collective codes, journal, profile, language), legal pages ✅ (personal links move to phase 3 with invitations) |
-| 2 | Content | Home, programme and calendar files, practical information, contacts, FAQ, gallery, story; private pictures with generated variants; guest-site layout and menu from the modules ✅ |
-| 3 | Guests | Invitations per household, personal links, RSVP for the celebrations that ask for it, number of adults, children; back-office invitations (message to send, stages), answers and CSV export ✅ |
-| 4 | Menu | Caterer menu as configuration: courses, "pick one" and "compose" groups, options, allergens, caterer totals and export |
-| 5 | Payments | Gift funds with Kolekado by default (embedded collection widget, payment in a Kolekado window), direct Stripe Checkout as an alternative provider; paid lodging (Stripe) |
-| 6 | Photos | Guest photo uploads (storage provider), moderation, printable QR poster |
-| 7 | Invitation | Animated invitation (envelope, seal), templates |
-| 8 | Distribution | `create-noces`, installation and operations guide, npm publication |
+| 1 | Core | Collective access codes, sessions, `proxy.ts` gate, access levels, i18n (fr, de, en) with translated addresses, theme with WCAG contrast checks, back-office, legal pages ✅ |
+| 2 | Content | Home, programme and calendar files, practical information, contacts, FAQ, gallery, story; private pictures; guest-site layout and menu from the modules ✅ |
+| 3 | Guests | Invitations per household, personal links, RSVP, adults, children; back-office invitations, answers and CSV export ✅ |
+| 4 | Multi-wedding foundation | `weddings` table, `wedding_id` on every table, wedding-scoped data access and row-level security, host → wedding resolution in `proxy.ts`, configuration and enabled modules read from the database (cached per wedding), `wedding.config.ts` import, back-office accounts as platform accounts with memberships per wedding, isolation tests with two weddings |
+| 5 | Components and themes | `@noces/ui` (button, field, card, section, heading, badge, menu, dialog… with variants), theme tokens (colours, fonts, radii, spacing) with contrast checks, 3–4 complete presets, catalogue page with accessibility tests, existing guest and back-office pages rebuilt on the library |
+| 6 | Editor | Guest pages as blocks (block = component + settings schema + generated edit form), every setting and content in the back-office (celebrations, access levels, texts per language, FAQ, story…), picture uploads with variants and object storage (EU, local driver for development and self-hosting), draft and publish, preview |
+| 7 | Platform | Sign-up and sign-in (account e-mails), onboarding wizard, co-organisers, super-admin, data lifecycle (deletion after the wedding, export), backups, platform legal pages (terms, privacy, data processing agreement) |
+| 8 | Launch | One-time payment per wedding with Stripe (the site opens to guests once paid), production hosting in the EU, monitoring, domain, custom domains for weddings |
+| 9 | Menu | Caterer menu: courses, "pick one" and "compose" groups, options, allergens, caterer totals and export |
+| 10 | Gifts and lodging | Gift funds with Kolekado by default (embedded collection widget), paid lodging (payments go to the couple, not the platform) |
+| 11 | Photos | Guest photo uploads, moderation, printable QR poster |
+| 12 | Invitation | Animated invitation (envelope, seal), templates |
+| 13 | Self-hosting | Container image, installation and operations guide |
 
-Each phase ports the corresponding, already tested code of the original wedding site, generalises what was specific to it, and ends with `pnpm check` green.
+Each phase ends with `pnpm check` green and an annotated tag.
 
-## Kolekado integration (phase 5)
+## Kolekado integration (phase 10)
 
 Kolekado (collaborative gifts, Stripe Connect) offers a collection widget `/embed/<publicId>` (no script, no cookie, enabled by the organiser) and payment in a Kolekado window. It does not yet offer an API to read contributions, so the wedding back-office links to Kolekado instead of showing totals. To revisit when Kolekado publishes that API.

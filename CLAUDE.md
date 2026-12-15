@@ -2,6 +2,8 @@
 
 Open-source (MIT) framework for private wedding websites. Plan: `docs/PLAN.md`. Decisions: `docs/DECISIONS.md` (append a row for every structural choice).
 
+**Direction (15 Dec 2026):** Noces becomes a hosted multi-wedding service, still open source, paid once per wedding (decisions 22–27). The architecture below describes the code as of v0.3.0 (one deployment per wedding); phase 4 rewrites it. No new module before phases 4–8 unless asked.
+
 ## Rules
 - **Never commit a real couple's data**: names, photos, texts, places, phone numbers. The demo wedding (`apps/demo`, "Camille & Sacha") is fictitious; keep it so.
 - Secrets only in `.env.local` (never committed); `.env.example` documents every variable.
