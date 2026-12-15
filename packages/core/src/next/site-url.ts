@@ -1,16 +1,18 @@
 import "server-only";
 import { headers } from "next/headers";
+import { hostname } from "../tenancy/hosts";
+import { signedForward } from "./forwarded";
 
 /**
- * Public address of the site, for links sent outside it (personal links in a message):
- * NOCES_SITE_URL when set (production), else the address the request came to (the back-office is
- * opened on the site itself).
+ * Public address of the request's wedding, for links sent outside it (personal links in a
+ * message): the address the back-office is opened at, which is the wedding's own, as proxy.ts saw
+ * it (`https`, except on localhost during development).
  */
-export async function siteOrigin(env: Record<string, string | undefined> = process.env) {
-  const configured = env.NOCES_SITE_URL?.trim();
-  if (configured) return new URL(configured).origin;
+export async function siteOrigin() {
   const list = await headers();
-  const host = list.get("x-forwarded-host") ?? list.get("host") ?? "localhost";
-  const proto = list.get("x-forwarded-proto")?.split(",")[0]?.trim() ?? (host.startsWith("localhost") || host.startsWith("127.") ? "http" : "https");
+  const host = signedForward(list)?.host ?? list.get("host") ?? "localhost";
+  const name = hostname(host);
+  const local = name === "localhost" || name.endsWith(".localhost") || name.startsWith("127.");
+  const proto = list.get("x-forwarded-proto")?.split(",")[0]?.trim() ?? (local ? "http" : "https");
   return `${proto}://${host}`;
 }

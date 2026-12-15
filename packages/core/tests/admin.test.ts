@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
   ADMIN_RATE_LIMIT,
@@ -19,7 +20,7 @@ import {
 } from "../src/admin";
 import { CORE_SECTIONS } from "../src/admin/i18n";
 import { decryptCode, recordCodeEntry, verifyAccessCode } from "../src/access";
-import { accessCodeEntries, accessCodes, accessLog, adminAuditLog, adminLoginLog, adminUsers } from "../src/db";
+import { accessCodeEntries, accessCodes, accessLog, adminAuditLog, adminLoginLog, adminUsers, weddingMembers, weddings } from "../src/db";
 import { testDb } from "./db";
 
 let ctx: Awaited<ReturnType<typeof testDb>>;
@@ -32,23 +33,29 @@ beforeEach(async () => {
 });
 
 const LEVELS = ["all", "party"];
-const addAdmin = async (email = "camille@example.com", password = "a-long-password-123") =>
-  (await ctx.db.insert(adminUsers).values({ email, name: "Camille Dupont", passwordHash: await hashPassword(password), locale: "fr" }).returning())[0]!;
+const addAdmin = async (email = "camille@example.com", password = "a-long-password-123") => {
+  const [admin] = await ctx.db.insert(adminUsers).values({ email, name: "Camille Dupont", passwordHash: await hashPassword(password), locale: "fr" }).returning();
+  await ctx.db.insert(weddingMembers).values({ weddingId: ctx.weddingId, adminId: admin!.id });
+  return admin!;
+};
 
 describe("sign-in", () => {
-  it("right password only, same answer for an unknown account, disabled account refused", async () => {
+  it("right password only, same answer for an unknown account, another wedding's account or a disabled one", async () => {
     const admin = await addAdmin();
-    expect(await verifyAdminLogin(ctx.db, { email: " Camille@Example.com ", password: "a-long-password-123", ipHash: "ip1" })).toEqual({ ok: true, adminId: admin.id });
-    expect(await verifyAdminLogin(ctx.db, { email: "camille@example.com", password: "wrong", ipHash: "ip1" })).toEqual({ ok: false, reason: "invalid" });
-    expect(await verifyAdminLogin(ctx.db, { email: "nobody@example.com", password: "x", ipHash: "ip1" })).toEqual({ ok: false, reason: "invalid" });
+    expect(await verifyAdminLogin(ctx.db, { email: " Camille@Example.com ", password: "a-long-password-123", ipHash: "ip1", weddingId: ctx.weddingId })).toEqual({ ok: true, adminId: admin.id });
+    expect(await verifyAdminLogin(ctx.db, { email: "camille@example.com", password: "wrong", ipHash: "ip1", weddingId: ctx.weddingId })).toEqual({ ok: false, reason: "invalid" });
+    expect(await verifyAdminLogin(ctx.db, { email: "nobody@example.com", password: "x", ipHash: "ip1", weddingId: ctx.weddingId })).toEqual({ ok: false, reason: "invalid" });
+    const [other] = await ctx.db.insert(weddings).values({ slug: "other-wedding", config: {} }).returning();
+    expect(await verifyAdminLogin(ctx.db, { email: "camille@example.com", password: "a-long-password-123", ipHash: "ip1", weddingId: other!.id })).toEqual({ ok: false, reason: "invalid" });
+    await ctx.db.delete(weddings).where(eq(weddings.id, other!.id));
     await ctx.db.update(adminUsers).set({ active: false });
-    expect(await verifyAdminLogin(ctx.db, { email: "camille@example.com", password: "a-long-password-123", ipHash: "ip2" })).toEqual({ ok: false, reason: "invalid" });
+    expect(await verifyAdminLogin(ctx.db, { email: "camille@example.com", password: "a-long-password-123", ipHash: "ip2", weddingId: ctx.weddingId })).toEqual({ ok: false, reason: "invalid" });
   });
 
   it("rate limited per IP", async () => {
     await addAdmin();
-    for (let i = 0; i < ADMIN_RATE_LIMIT.perIp; i++) await verifyAdminLogin(ctx.db, { email: "camille@example.com", password: "wrong", ipHash: "ip3" });
-    expect(await verifyAdminLogin(ctx.db, { email: "camille@example.com", password: "a-long-password-123", ipHash: "ip3" })).toEqual({ ok: false, reason: "rate_limited" });
+    for (let i = 0; i < ADMIN_RATE_LIMIT.perIp; i++) await verifyAdminLogin(ctx.db, { email: "camille@example.com", password: "wrong", ipHash: "ip3", weddingId: ctx.weddingId });
+    expect(await verifyAdminLogin(ctx.db, { email: "camille@example.com", password: "a-long-password-123", ipHash: "ip3", weddingId: ctx.weddingId })).toEqual({ ok: false, reason: "rate_limited" });
   });
 
   it("an admin token is bound to its wedding; generated passwords are long and unambiguous", async () => {
@@ -72,7 +79,7 @@ describe("profile", () => {
     expect(await change("a-long-password-123", "a-new-password-456", "other-password-789")).toEqual({ ok: false, error: "different" });
     expect(await change("a-long-password-123", "a-long-password-123")).toEqual({ ok: false, error: "same" });
     expect(await change("a-long-password-123", "a-new-password-456")).toEqual({ ok: true });
-    expect(await verifyAdminLogin(ctx.db, { email: "camille@example.com", password: "a-new-password-456", ipHash: "ip4" })).toMatchObject({ ok: true });
+    expect(await verifyAdminLogin(ctx.db, { email: "camille@example.com", password: "a-new-password-456", ipHash: "ip4", weddingId: ctx.weddingId })).toMatchObject({ ok: true });
   });
 });
 

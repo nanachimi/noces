@@ -1,16 +1,13 @@
-import { wedding } from "@noces/wedding";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { findPersonalLink } from "../../access/links";
 import { monogram } from "../../config";
-import { getDb } from "../../db/client";
 import { localePath } from "../../i18n/pathnames";
-import { isWeddingLocale } from "../../i18n/routing";
-import { sessionContext } from "../../next/session";
+import { isUiLocale } from "../../i18n/routing";
+import { requireLocale, sessionContext, weddingDb } from "../../next/session";
 import { LegalLinks } from "../../ui/legal-links";
 import { openInvitation } from "./actions";
 
@@ -18,7 +15,7 @@ type Props = { params: Promise<{ locale: string; token: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
-  if (!isWeddingLocale(locale)) return {};
+  if (!isUiLocale(locale)) return {};
   const t = await getTranslations({ locale, namespace: "core.invite" });
   // The token is in the address: never sent to another site.
   return { title: t("metaTitle"), robots: { index: false, follow: false }, referrer: "no-referrer" };
@@ -41,13 +38,13 @@ export default function InvitePage({ params }: Props) {
 
 async function Invitation({ params }: Props) {
   const { locale, token } = await params;
-  if (!isWeddingLocale(locale)) notFound();
-  setRequestLocale(locale);
+  const site = await requireLocale(locale);
+  const { wedding } = site;
   const t = await getTranslations({ locale, namespace: "core.invite" });
   // Per request: the link is read now (it may have been replaced or deactivated).
   await connection();
-  const found = await findPersonalLink(getDb(), token);
-  const link = found && sessionContext.levels.includes(found.level) ? found : null;
+  const found = await weddingDb((db) => findPersonalLink(db, token));
+  const link = found && sessionContext(site).levels.includes(found.level) ? found : null;
   const [a, b] = wedding.couple.partners;
 
   return (

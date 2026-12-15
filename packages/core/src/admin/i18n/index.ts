@@ -1,4 +1,4 @@
-import { modules } from "@noces/wedding";
+import { modules } from "@noces/app";
 import { UI_LOCALES, type UiLocale } from "../../config/schema";
 import { INTL_LOCALE } from "../../i18n/locales";
 import { codes } from "./codes";

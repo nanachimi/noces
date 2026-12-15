@@ -7,6 +7,7 @@ import { clientIp, hashIp } from "../../access/client-ip";
 import { verifyAdminLogin } from "../../admin/auth";
 import { ADMIN_LOGIN_PATH, audit, clearAdminCookie, getAdmin, setAdminCookie } from "../../admin/server";
 import { getDb } from "../../db/client";
+import { currentSite } from "../../next/session";
 import { adminUsers } from "../../db/schema";
 
 export type LoginState = { error: "invalid" | "rate_limited" | null; email: string };
@@ -18,7 +19,8 @@ export async function signIn(_previous: LoginState, form: FormData): Promise<Log
   const started = Date.now();
   const email = String(form.get("email") ?? "").slice(0, 200);
   const password = String(form.get("password") ?? "").slice(0, 200);
-  const result = await verifyAdminLogin(getDb(), { email, password, ipHash: hashIp(clientIp(await headers())) });
+  const site = await currentSite();
+  const result = await verifyAdminLogin(getDb(), { email, password, ipHash: hashIp(clientIp(await headers())), weddingId: site.id });
   const wait = MIN_DURATION_MS - (Date.now() - started);
   if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
   if (!result.ok) return { error: result.reason, email };

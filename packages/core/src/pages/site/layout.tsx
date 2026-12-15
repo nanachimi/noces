@@ -1,32 +1,26 @@
-import { modules, wedding } from "@noces/wedding";
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { getTranslations, setRequestLocale } from "next-intl/server";
-import { type ReactNode, Suspense } from "react";
+import { getTranslations } from "next-intl/server";
+import type { ReactNode } from "react";
 import { monogram, type UiLocale } from "../../config";
 import { formatDateList } from "../../i18n/format";
 import { LANGUAGE_NAMES } from "../../i18n/locales";
 import { localePath, PATHNAMES } from "../../i18n/pathnames";
-import { isWeddingLocale } from "../../i18n/routing";
-import { requireAccess } from "../../next/session";
-import type { SiteNavItem } from "../../modules";
+import { requireAccess, requireLocale } from "../../next/session";
+import { moduleContext } from "../../tenancy/site";
 import { LegalLinks } from "../../ui/legal-links";
 import { SignOutButton } from "../../ui/sign-out-button";
 import { SiteNav } from "../../ui/site-nav";
 
 type Props = { children: ReactNode; params: Promise<{ locale: string }> };
 
-const NAV: SiteNavItem[] = [{ href: "/", label: "core.site.home" }, ...modules.flatMap((m) => m.site?.nav ?? [])];
-
 /**
  * Layout of the guest site (every page behind the code): skip link, header with the menu of the
- * session, content, footer. The menu and the dates depend on the session's access level: rendered
- * per request, inside a Suspense boundary (Cache Components).
+ * session, content, footer. The menu and the dates depend on the wedding's modules and the
+ * session's access level: rendered per request.
  */
 export default async function SiteLayout({ children, params }: Props) {
   const { locale } = await params;
-  if (!isWeddingLocale(locale)) notFound();
-  setRequestLocale(locale);
+  await requireLocale(locale);
   const t = await getTranslations({ locale, namespace: "core.site" });
   return (
     <div className="flex min-h-dvh flex-col">
@@ -36,19 +30,26 @@ export default async function SiteLayout({ children, params }: Props) {
       >
         {t("skipToContent")}
       </a>
-      <Suspense fallback={<div className="min-h-dvh" />}>
-        <Shell locale={locale}>{children}</Shell>
-      </Suspense>
+      {/* Rendered before anything is sent: a missing session redirects and a missing page answers 404 with their real status. */}
+      <Shell locale={locale}>{children}</Shell>
     </div>
   );
 }
 
 async function Shell({ locale, children }: { locale: string; children: ReactNode }) {
+  const site = await requireLocale(locale);
+  const { wedding } = site;
   const access = await requireAccess(locale);
   const t = await getTranslations({ locale });
   const [a, b] = wedding.couple.partners;
   const couple = `${a.firstName} & ${b.firstName}`;
-  const entries = NAV.filter((item) => item.visible?.(access) ?? true).map((item) => ({ href: localePath(locale, item.href), label: t(item.label), emphasis: item.emphasis ?? false }));
+  // Home, then the menu entries of the modules the wedding enabled that have something for the session.
+  const moduleEntries = site.modules.flatMap((enabled) => (enabled.module.site?.nav ?? []).filter((item) => item.visible?.(access, moduleContext(site, enabled)) ?? true));
+  const entries = [{ href: "/", label: "core.site.home", emphasis: false }, ...moduleEntries].map((item) => ({
+    href: localePath(locale, item.href),
+    label: t(item.label),
+    emphasis: item.emphasis ?? false,
+  }));
   const languages = wedding.locales.supported.map((code) => ({ code, name: LANGUAGE_NAMES[code as UiLocale] }));
   const signOut = <SignOutButton locale={locale} className="inline-flex min-h-11 items-center text-sm text-muted underline underline-offset-4 hover:text-text" />;
 

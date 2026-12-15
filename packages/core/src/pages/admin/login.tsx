@@ -1,4 +1,3 @@
-import { wedding } from "@noces/wedding";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -6,6 +5,7 @@ import { Suspense } from "react";
 import { UI_LOCALES } from "../../config/schema";
 import { buildDictionary, CORE_SECTIONS, adminTranslator } from "../../admin/i18n";
 import { getAdmin, loginLocale } from "../../admin/server";
+import { currentSite } from "../../next/session";
 import { AdminI18nProvider } from "../../admin/ui/i18n-provider";
 import { LoginForm } from "./login-form";
 
@@ -35,6 +35,7 @@ async function AlreadySignedIn() {
 
 async function Login({ searchParams }: Props) {
   const locale = await loginLocale((await searchParams).lang);
+  const { wedding } = await currentSite();
   const { t } = adminTranslator(locale, wedding.timeZone);
   const [a, b] = wedding.couple.partners;
   return (

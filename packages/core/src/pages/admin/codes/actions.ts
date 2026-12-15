@@ -1,23 +1,21 @@
 "use server";
 
-import { wedding } from "@noces/wedding";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { changeCollectiveCodeValue, type CodeError, createCollectiveCode, revealCollectiveCode } from "../../../admin/codes";
 import { audit, requireAdmin } from "../../../admin/server";
-import { getDb } from "../../../db/client";
+import { currentSite, weddingDb } from "../../../next/session";
 import { accessCodes } from "../../../db/schema";
 
 export type CodeFormState = { error: CodeError | null; values: Record<string, string> };
 
-const levels = wedding.accessLevels.map((l) => l.id);
 const UUID = /^[0-9a-f-]{36}$/i;
 
 async function codeOf(form: FormData) {
   const id = String(form.get("id") ?? "");
   if (!UUID.test(id)) redirect("/admin/codes");
-  const [code] = await getDb().select().from(accessCodes).where(eq(accessCodes.id, id));
+  const [code] = await weddingDb((db) => db.select().from(accessCodes).where(eq(accessCodes.id, id)));
   if (!code || code.kind !== "collective") redirect("/admin/codes");
   return code;
 }
@@ -32,11 +30,9 @@ export async function createCode(_previous: CodeFormState, form: FormData): Prom
   const values = Object.fromEntries(["label", "code", "level", "maxUses"].map((key) => [key, String(form.get(key) ?? "")]));
   const rawUses = values.maxUses?.trim() ?? "";
   const maxUses = rawUses === "" ? null : /^\d+$/.test(rawUses) ? Number(rawUses) : Number.NaN;
-  const result = await createCollectiveCode(
-    getDb(),
-    { label: values.label ?? "", code: values.code ?? "", level: values.level ?? "", isTest: form.get("isTest") === "on", maxUses: Number.isNaN(maxUses) ? -1 : maxUses },
-    levels,
-  );
+  const levels = (await currentSite()).wedding.accessLevels.map((l) => l.id);
+  const input = { label: values.label ?? "", code: values.code ?? "", level: values.level ?? "", isTest: form.get("isTest") === "on", maxUses: Number.isNaN(maxUses) ? -1 : maxUses };
+  const result = await weddingDb((db) => createCollectiveCode(db, input, levels));
   if (!result.ok) return { error: result.error, values };
   await audit(admin, { action: "code.create", targetType: "code", targetId: result.id, params: { label: values.label!.trim() } });
   done(result.id, "notice=created");
@@ -48,7 +44,7 @@ export async function renameCode(form: FormData) {
   const code = await codeOf(form);
   const label = String(form.get("label") ?? "").trim().slice(0, 120);
   if (!label) done(code.id, "error=label");
-  await getDb().update(accessCodes).set({ label }).where(eq(accessCodes.id, code.id));
+  await weddingDb((db) => db.update(accessCodes).set({ label }).where(eq(accessCodes.id, code.id)));
   await audit(admin, { action: "code.rename", targetType: "code", targetId: code.id, params: { from: code.label, label } });
   done(code.id, "notice=renamed");
 }
@@ -56,7 +52,8 @@ export async function renameCode(form: FormData) {
 export async function changeCode(form: FormData) {
   const admin = await requireAdmin();
   const code = await codeOf(form);
-  const result = await changeCollectiveCodeValue(getDb(), code.id, String(form.get("code") ?? "").slice(0, 200));
+  const value = String(form.get("code") ?? "").slice(0, 200);
+  const result = await weddingDb((db) => changeCollectiveCodeValue(db, code.id, value));
   if (!result.ok) done(code.id, `error=${result.error}`);
   else if (!result.changed) done(code.id, "notice=unchanged");
   else {
@@ -68,7 +65,8 @@ export async function changeCode(form: FormData) {
 export async function revealCode(form: FormData) {
   const admin = await requireAdmin();
   const code = await codeOf(form);
-  if (!(await revealCollectiveCode(getDb(), code.id, String(form.get("code") ?? "").slice(0, 200)))) done(code.id, "error=different");
+  const value = String(form.get("code") ?? "").slice(0, 200);
+  if (!(await weddingDb((db) => revealCollectiveCode(db, code.id, value)))) done(code.id, "error=different");
   await audit(admin, { action: "code.reveal", targetType: "code", targetId: code.id, params: { label: code.label } });
   done(code.id, "notice=revealed");
 }
@@ -76,7 +74,7 @@ export async function revealCode(form: FormData) {
 export async function toggleCode(form: FormData) {
   const admin = await requireAdmin();
   const code = await codeOf(form);
-  await getDb().update(accessCodes).set({ active: !code.active }).where(eq(accessCodes.id, code.id));
+  await weddingDb((db) => db.update(accessCodes).set({ active: !code.active }).where(eq(accessCodes.id, code.id)));
   await audit(admin, { action: code.active ? "code.disable" : "code.enable", targetType: "code", targetId: code.id, params: { label: code.label } });
   done(code.id, code.active ? "notice=disabled" : "notice=enabled");
 }
@@ -84,7 +82,7 @@ export async function toggleCode(form: FormData) {
 export async function toggleTest(form: FormData) {
   const admin = await requireAdmin();
   const code = await codeOf(form);
-  await getDb().update(accessCodes).set({ isTest: !code.isTest }).where(eq(accessCodes.id, code.id));
+  await weddingDb((db) => db.update(accessCodes).set({ isTest: !code.isTest }).where(eq(accessCodes.id, code.id)));
   await audit(admin, { action: code.isTest ? "code.askName" : "code.test", targetType: "code", targetId: code.id, params: { label: code.label } });
   done(code.id, code.isTest ? "notice=askName" : "notice=test");
 }

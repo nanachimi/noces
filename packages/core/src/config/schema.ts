@@ -2,9 +2,9 @@ import { z } from "zod";
 import { themeSchema } from "./theme";
 
 /*
- * The configuration of one wedding (one deployment, one database). Everything that differs from
- * one couple to the next lives here, never in the code: names, languages, celebrations, who sees
- * what, deadlines. Validated once at start-up by `defineWedding`.
+ * The configuration of one wedding. Everything that differs from one couple to the next lives
+ * here, never in the code: names, languages, celebrations, who sees what, deadlines. Stored with
+ * the wedding (`weddings.config`) and validated by `defineWedding` when written and when read.
  */
 
 export const idSchema = z.string().regex(/^[a-z][a-z0-9-]{0,39}$/, "lowercase letters, digits and hyphens, starting with a letter");
@@ -61,8 +61,6 @@ const accessLevel = z.object({
 });
 
 export const weddingSchema = z.object({
-  /** Short identifier, also the prefix of every cookie (e.g. "camille-sacha"). */
-  id,
   couple: z.object({
     partners: z.tuple([partner, partner]),
     /** Initials shown in the monogram, e.g. "C&S"; derived from the first names when absent. */

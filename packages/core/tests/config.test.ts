@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { celebrationsFor, contrastRatio, defineWedding, monogram, pickText, type WeddingInput, WeddingConfigError } from "../src/config";
 
 const base: WeddingInput = {
-  id: "camille-sacha",
   couple: { partners: [{ firstName: "Camille" }, { firstName: "Sacha" }] },
   locales: { default: "fr", supported: ["fr", "en"] },
   timeZone: "Europe/Paris",
@@ -83,7 +82,7 @@ describe("defineWedding", () => {
     const [first] = base.celebrations;
     expect(issues({ ...base, celebrations: [first!, first!] })).toContain('celebrations: id "reception" is used twice');
     expect(issues({ ...base, rsvp: undefined })).toEqual(["rsvp: a celebration asks for an RSVP but no rsvp.deadline is set"]);
-    expect(issues({ ...base, id: "Camille Sacha" })[0]).toMatch(/^id: /);
+    expect(issues({ ...base, accessLevels: [{ ...base.accessLevels[0]!, id: "Tout le monde" }] })[0]).toMatch(/^accessLevels\.0\.id: /);
     expect(issues({ ...base, celebrations: [{ ...first!, time: "25:00" }] })[0]).toMatch(/^celebrations\.0\.time: /);
   });
 });

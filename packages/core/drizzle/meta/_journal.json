@@ -8,6 +8,13 @@
       "when": 1797270171861,
       "tag": "0000_core",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797345145113,
+      "tag": "0001_tenancy",
+      "breakpoints": true
     }
   ]
 }

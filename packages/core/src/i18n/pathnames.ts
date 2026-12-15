@@ -1,10 +1,10 @@
-import { modules } from "@noces/wedding";
+import { modules } from "@noces/app";
 import type { UiLocale } from "../config/schema";
 import { internalPathnameIn, localePathIn, localizedPathnameIn, matchesPath, type PathTable } from "./paths";
 
 /*
  * Addresses of the pages, per language: internal path (folder under app/[locale]/, in English)
- * → address shown in each language. Core lists its own pages; each module adds its own
+ * → address shown in each language. Core lists its own pages; each module of the app adds its own
  * (`module.pathnames`), so links, redirects and the language switcher always agree.
  */
 export const CORE_PATHNAMES = {
@@ -24,7 +24,7 @@ export const PUBLIC_PATHNAMES: readonly InternalPathname[] = ["/access", "/legal
 /** An internal path is served without a session. */
 export const isPublicPathname = (internal: string) => PUBLIC_PATHNAMES.some((template) => matchesPath(template, internal));
 
-/** Core's addresses followed by those of the wedding's modules; a page declared twice stops the start. */
+/** Core's addresses followed by those of the modules; a page declared twice stops the start. */
 export function mergePathnames(core: PathTable, extra: readonly PathTable[]): PathTable {
   const merged: Record<string, PathTable[string]> = { ...core };
   for (const table of extra) {
@@ -36,7 +36,7 @@ export function mergePathnames(core: PathTable, extra: readonly PathTable[]): Pa
   return merged;
 }
 
-/** Every page of the wedding: core and modules. */
+/** Every page of the platform: core and the app's modules. */
 export const PATHNAMES: PathTable = mergePathnames(
   CORE_PATHNAMES,
   modules.flatMap((m) => (m.pathnames ? [m.pathnames] : [])),

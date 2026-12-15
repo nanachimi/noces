@@ -1,10 +1,10 @@
 /*
- * Cookie names are prefixed with the wedding id, so two Noces weddings never mix sessions on the
- * same host (e.g. localhost during development).
+ * Cookies are set for the wedding's own address (no Domain attribute): a wedding never receives
+ * another's. Their tokens also name the wedding they were issued for (session.ts, admin/token.ts).
  */
 export type CookieKind = "session" | "pending" | "admin" | "locale";
 
-export const cookieName = (weddingId: string, kind: CookieKind) => `${weddingId}_${kind}`;
+export const cookieName = (kind: CookieKind) => `noces_${kind}`;
 
 /**
  * `Secure` attribute. Fails closed: every production build sets Secure cookies. Only exception:

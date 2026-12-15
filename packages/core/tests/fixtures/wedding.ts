@@ -1,7 +1,6 @@
 import { defineWedding } from "../../src/config";
 
 export const wedding = defineWedding({
-  id: "test-wedding",
   couple: { partners: [{ firstName: "Alex" }, { firstName: "Robin" }] },
   locales: { default: "fr", supported: ["fr", "en"] },
   timeZone: "Europe/Paris",
@@ -22,5 +21,3 @@ export const wedding = defineWedding({
     deletionDate: "2028-09-30",
   },
 });
-
-export const modules = [];

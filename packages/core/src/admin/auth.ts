@@ -1,11 +1,12 @@
 import { hash, verify } from "@node-rs/argon2";
 import { and, count, eq, gte, lt } from "drizzle-orm";
 import type { NocesDb } from "../db/client";
-import { adminLoginLog, adminUsers } from "../db/schema";
+import { adminLoginLog, adminUsers, weddingMembers } from "../db/schema";
 
 /*
- * Back-office sign-in: e-mail and password (argon2id), rate limited (5 failures in 15 minutes per
- * IP, 10 per e-mail), one message whatever the reason, same duration with or without an account.
+ * Back-office sign-in to one wedding: e-mail and password (argon2id) of an account that is a member
+ * of the wedding, rate limited (5 failures in 15 minutes per IP, 10 per e-mail), one message
+ * whatever the reason (unknown account, wrong password, not a member), same duration in every case.
  */
 
 export const ADMIN_RATE_LIMIT = { perIp: 5, perEmail: 10, windowMs: 15 * 60 * 1000 } as const;
@@ -21,7 +22,7 @@ export type AdminLoginResult = { ok: true; adminId: string } | { ok: false; reas
 
 export async function verifyAdminLogin(
   db: NocesDb,
-  { email, password, ipHash, now = new Date() }: { email: string; password: string; ipHash: string; now?: Date },
+  { email, password, ipHash, weddingId, now = new Date() }: { email: string; password: string; ipHash: string; weddingId: string; now?: Date },
 ): Promise<AdminLoginResult> {
   const normalized = normalizeEmail(email);
   const since = new Date(now.getTime() - ADMIN_RATE_LIMIT.windowMs);
@@ -38,7 +39,11 @@ export async function verifyAdminLogin(
   } catch {
     valid = false;
   }
-  const granted = valid && user !== undefined && user.active;
+  const member =
+    valid && user
+      ? (await db.select({ id: weddingMembers.adminId }).from(weddingMembers).where(and(eq(weddingMembers.adminId, user.id), eq(weddingMembers.weddingId, weddingId))).limit(1)).length > 0
+      : false;
+  const granted = valid && user !== undefined && user.active && member;
   await db.insert(adminLoginLog).values({ ipHash, email: normalized, success: granted, attemptedAt: now });
   await db.delete(adminLoginLog).where(lt(adminLoginLog.attemptedAt, new Date(now.getTime() - LOG_RETENTION_MS)));
   if (!granted || !user) return { ok: false, reason: "invalid" };

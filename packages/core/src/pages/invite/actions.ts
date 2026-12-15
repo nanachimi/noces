@@ -2,10 +2,8 @@
 
 import { redirect } from "next/navigation";
 import { findPersonalLink, LINK_TOKEN_PATTERN, recordLinkUse } from "../../access/links";
-import { getDb } from "../../db/client";
 import { localePath } from "../../i18n/pathnames";
-import { isWeddingLocale, routing } from "../../i18n/routing";
-import { sessionContext, setSessionCookie } from "../../next/session";
+import { actionLocale, currentSite, sessionContext, setSessionCookie, weddingDb } from "../../next/session";
 
 /**
  * "Open the invitation": the link is checked again, its use counted, the session opened at its
@@ -13,13 +11,13 @@ import { sessionContext, setSessionCookie } from "../../next/session";
  * fetch the page) changes nothing.
  */
 export async function openInvitation(form: FormData) {
-  const raw = form.get("locale");
-  const locale = isWeddingLocale(raw) ? raw : routing.defaultLocale;
+  const locale = await actionLocale(form.get("locale"));
+  const site = await currentSite();
   const token = String(form.get("token") ?? "");
   if (!LINK_TOKEN_PATTERN.test(token)) redirect(localePath(locale, "/access"));
-  const link = await findPersonalLink(getDb(), token);
-  if (!link || !sessionContext.levels.includes(link.level)) redirect(localePath(locale, `/i/${token}`));
-  await recordLinkUse(getDb(), link.id);
+  const link = await weddingDb((db) => findPersonalLink(db, token));
+  if (!link || !sessionContext(site).levels.includes(link.level)) redirect(localePath(locale, `/i/${token}`));
+  await weddingDb((db) => recordLinkUse(db, link.id));
   await setSessionCookie({ codeId: link.id, level: link.level });
   redirect(localePath(locale, "/"));
 }

@@ -1,10 +1,9 @@
-import { wedding } from "@noces/wedding";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
-import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
+import { getMessages, getTranslations } from "next-intl/server";
 import { monogram } from "../../config";
-import { isWeddingLocale } from "../../i18n/routing";
+import { isUiLocale } from "../../i18n/routing";
+import { requireLocale } from "../../next/session";
 import { LanguageSwitcher } from "../../ui/language-switcher";
 import { LegalLinks } from "../../ui/legal-links";
 import { Gate } from "./gate";
@@ -13,19 +12,18 @@ type Props = { params: Promise<{ locale: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
-  if (!isWeddingLocale(locale)) return {};
+  if (!isUiLocale(locale)) return {};
   const t = await getTranslations({ locale, namespace: "core.access" });
   return { title: t("metaTitle"), robots: { index: false, follow: false } };
 }
 
 /**
  * Access screen /<locale>/<access>: nothing about the wedding before the code (no date, no
- * place: anyone may be looking), only the monogram and the form. Static page, usable without JS.
+ * place: anyone may be looking), only the monogram and the form. Usable without JS.
  */
 export default async function AccessPage({ params }: Props) {
   const { locale } = await params;
-  if (!isWeddingLocale(locale)) notFound();
-  setRequestLocale(locale);
+  const { wedding } = await requireLocale(locale);
   const t = await getTranslations({ locale, namespace: "core.access" });
   const messages = await getMessages();
 

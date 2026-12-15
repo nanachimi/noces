@@ -1,7 +1,7 @@
 import { journalRows } from "../../admin/journal";
 import { adminMetadata, getAdminI18n } from "../../admin/server";
 import { PageTitle } from "../../admin/ui/ui";
-import { getDb } from "../../db/client";
+import { weddingDb } from "../../next/session";
 
 export const generateMetadata = () => adminMetadata("journal.title");
 
@@ -12,7 +12,7 @@ export default async function JournalPage({ searchParams }: Props) {
   const { t, date } = await getAdminI18n();
   const raw = (await searchParams).before;
   const before = typeof raw === "string" && !Number.isNaN(Date.parse(raw)) ? new Date(raw) : undefined;
-  const rows = await journalRows(getDb(), { before, limit: 100 });
+  const rows = await weddingDb((db) => journalRows(db, { before, limit: 100 }));
   const last = rows.at(-1);
   return (
     <>

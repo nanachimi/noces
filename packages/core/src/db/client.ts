@@ -8,7 +8,10 @@ export type NocesDb = PgDatabase<PgQueryResultHKT, any>;
 
 let db: NocesDb | undefined;
 
-/** The wedding's database, from DATABASE_URL; one connection pool per server instance. */
+/**
+ * The platform database, from DATABASE_URL; one connection pool per server instance. Queries about
+ * one wedding go through `withWedding(getDb(), id, …)` (or `weddingDb` in pages and actions).
+ */
 export function getDb(): NocesDb {
   if (db) return db;
   const url = process.env.DATABASE_URL;

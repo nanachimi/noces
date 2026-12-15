@@ -1,6 +1,5 @@
 "use server";
 
-import { wedding } from "@noces/wedding";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { clientIp, hashIp } from "../../access/client-ip";
@@ -9,11 +8,9 @@ import { cookieSecure } from "../../access/cookies";
 import { codeNeedsName, codeStillActive, recordCodeEntry } from "../../access/entries";
 import { createPendingToken, PENDING_MAX_AGE_SECONDS, type Session, verifyPendingToken } from "../../access/session";
 import { verifyAccessCode, type VerifyResult } from "../../access/verify";
-import { getDb } from "../../db/client";
 import { localePath } from "../../i18n/pathnames";
-import { isWeddingLocale, routing } from "../../i18n/routing";
 import { safeNextPath } from "../../next/next-path";
-import { PENDING_COOKIE, sessionContext, setSessionCookie } from "../../next/session";
+import { actionLocale, currentSite, PENDING_COOKIE, sessionContext, setSessionCookie, weddingDb } from "../../next/session";
 
 export type AccessFormState = {
   error?: "invalid" | "rate_limited" | "unavailable" | "expired";
@@ -29,24 +26,19 @@ export type AccessFormState = {
 const MIN_RESPONSE_MS = 800;
 
 const field = (form: FormData, name: string, max: number) => String(form.get(name) ?? "").slice(0, max);
-const localeOf = (form: FormData) => {
-  const raw = form.get("locale");
-  return isWeddingLocale(raw) ? raw : routing.defaultLocale;
-};
 
 export async function verifyCode(previous: AccessFormState, form: FormData): Promise<AccessFormState> {
   if (form.get("step") === "name") return enterWithName(previous, form);
   const startedAt = Date.now();
   const attempt = (previous.attempt ?? 0) + 1;
-  const locale = localeOf(form);
+  const locale = await actionLocale(form.get("locale"));
+  const site = await currentSite();
 
   let result: VerifyResult | { ok: false; reason: "unavailable" };
   try {
-    result = await verifyAccessCode(getDb(), {
-      code: field(form, "code", MAX_CODE_LENGTH * 4),
-      ipHash: hashIp(clientIp(await headers())),
-      retentionDays: wedding.privacy.accessLogRetentionDays,
-    });
+    const code = field(form, "code", MAX_CODE_LENGTH * 4);
+    const ipHash = hashIp(clientIp(await headers()));
+    result = await weddingDb((db) => verifyAccessCode(db, { code, ipHash, retentionDays: site.wedding.privacy.accessLogRetentionDays }));
   } catch (error) {
     console.error("[noces] access check failed", error);
     result = { ok: false, reason: "unavailable" };
@@ -57,8 +49,8 @@ export async function verifyCode(previous: AccessFormState, form: FormData): Pro
 
   const session = { codeId: result.codeId, level: result.level };
   try {
-    if (await codeNeedsName(getDb(), result.codeId)) {
-      (await cookies()).set(PENDING_COOKIE, await createPendingToken(session, sessionContext), {
+    if (await weddingDb((db) => codeNeedsName(db, session.codeId))) {
+      (await cookies()).set(PENDING_COOKIE, await createPendingToken(session, sessionContext(site)), {
         httpOnly: true,
         secure: cookieSecure(),
         sameSite: "lax",
@@ -91,16 +83,17 @@ async function openSession(session: Session, next: unknown, locale: string, atte
  */
 async function enterWithName(previous: AccessFormState, form: FormData): Promise<AccessFormState> {
   const attempt = (previous.attempt ?? 0) + 1;
-  const locale = localeOf(form);
+  const locale = await actionLocale(form.get("locale"));
+  const site = await currentSite();
   const firstName = field(form, "firstName", 200);
   const lastName = field(form, "lastName", 200);
-  const pending = await verifyPendingToken((await cookies()).get(PENDING_COOKIE)?.value, sessionContext);
+  const pending = await verifyPendingToken((await cookies()).get(PENDING_COOKIE)?.value, sessionContext(site));
   try {
-    if (!pending || !(await codeStillActive(getDb(), pending.codeId))) {
+    if (!pending || !(await weddingDb((db) => codeStillActive(db, pending.codeId)))) {
       (await cookies()).delete(PENDING_COOKIE);
       return { error: "expired", attempt };
     }
-    if (!(await recordCodeEntry(getDb(), pending.codeId, { firstName, lastName }, locale))) {
+    if (!(await weddingDb((db) => recordCodeEntry(db, pending.codeId, { firstName, lastName }, locale)))) {
       return { step: "name", nameMissing: true, firstName, lastName, attempt };
     }
   } catch (error) {

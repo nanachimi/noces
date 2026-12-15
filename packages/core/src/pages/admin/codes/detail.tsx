@@ -1,4 +1,3 @@
-import { wedding } from "@noces/wedding";
 import { eq } from "drizzle-orm";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -8,7 +7,7 @@ import { listCodeEntries } from "../../../access/entries";
 import { adminMetadata, getAdminI18n } from "../../../admin/server";
 import { CopyButton } from "../../../admin/ui/copy-button";
 import { Badge, field, Notice, PageTitle, Panel, primaryButton, secondaryButton } from "../../../admin/ui/ui";
-import { getDb } from "../../../db/client";
+import { weddingDb } from "../../../next/session";
 import { accessCodes } from "../../../db/schema";
 import { changeCode, renameCode, revealCode, toggleCode, toggleTest } from "./actions";
 
@@ -20,13 +19,13 @@ const ERRORS = ["label", "length", "duplicate", "different", "notFound"];
 
 /** A collective code: the code, rename, change, enable or disable, test flag, names given. */
 export default async function CodePage({ params, searchParams }: Props) {
-  const { t, date, pick } = await getAdminI18n();
+  const { t, date, pick, wedding } = await getAdminI18n();
   const { id } = await params;
   const query = await searchParams;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const [code] = await getDb().select().from(accessCodes).where(eq(accessCodes.id, id));
+  const [code] = await weddingDb((db) => db.select().from(accessCodes).where(eq(accessCodes.id, id)));
   if (!code || code.kind !== "collective") notFound();
-  const entries = code.isTest ? [] : await listCodeEntries(getDb(), code.id);
+  const entries = code.isTest ? [] : await weddingDb((db) => listCodeEntries(db, code.id));
   const clear = decryptCode(code.codeCipher);
   const level = wedding.accessLevels.find((l) => l.id === code.level);
   const notice = typeof query.notice === "string" && NOTICES.includes(query.notice) ? query.notice : null;

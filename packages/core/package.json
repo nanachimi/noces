@@ -38,7 +38,8 @@
     "./site-url": "./src/next/site-url.ts",
     "./admin/server": "./src/admin/server.ts",
     "./admin/ui": "./src/admin/ui/index.ts",
-    "./admin/i18n": "./src/admin/i18n/index.ts"
+    "./admin/i18n": "./src/admin/i18n/index.ts",
+    "./tenancy": "./src/tenancy/index.ts"
   },
   "scripts": {
     "lint": "eslint .",

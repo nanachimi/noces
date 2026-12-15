@@ -1,18 +1,17 @@
-import { wedding } from "@noces/wedding";
 import Link from "next/link";
 import { decryptCode } from "../../../access/cipher";
 import { listCollectiveCodes } from "../../../admin/codes";
 import { adminMetadata, getAdminI18n } from "../../../admin/server";
 import { CopyButton } from "../../../admin/ui/copy-button";
 import { Badge, ButtonLink, PageTitle } from "../../../admin/ui/ui";
-import { getDb } from "../../../db/client";
+import { weddingDb } from "../../../next/session";
 
 export const generateMetadata = () => adminMetadata("codes.title");
 
 /** Collective codes as a table; the code's page holds the details. */
 export default async function CodesPage() {
-  const { t, pick } = await getAdminI18n();
-  const rows = await listCollectiveCodes(getDb());
+  const { t, pick, wedding } = await getAdminI18n();
+  const rows = await weddingDb(listCollectiveCodes);
   const levelLabel = (id: string) => {
     const level = wedding.accessLevels.find((l) => l.id === id);
     return level ? pick(level.label) : id;

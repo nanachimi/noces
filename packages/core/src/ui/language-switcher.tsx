@@ -1,15 +1,15 @@
-import { wedding } from "@noces/wedding";
 import { getTranslations } from "next-intl/server";
 import type { UiLocale } from "../config/schema";
 import { LANGUAGE_NAMES } from "../i18n/locales";
 import { localePath } from "../i18n/pathnames";
+import { currentSite } from "../next/session";
 
 /**
  * Links to the same page in every language of the wedding (plain links: works without JS).
  * Shown only when the wedding has more than one language.
  */
 export async function LanguageSwitcher({ locale, current, tone = "light" }: { locale: string; current: string; tone?: "light" | "dark" }) {
-  const languages = wedding.locales.supported;
+  const languages = (await currentSite()).wedding.locales.supported;
   if (languages.length < 2) return null;
   const t = await getTranslations({ locale, namespace: "core.languageSwitcher" });
   return (

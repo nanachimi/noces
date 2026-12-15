@@ -111,8 +111,8 @@ describe("sessions", () => {
     expect(await verifyPendingToken(pending, session, new Date(Date.now() + 16 * 60 * 1000))).toBeNull();
   });
 
-  it("cookie names are prefixed by the wedding; Secure in production, except the e2e server, never on Vercel", () => {
-    expect(cookieName("test-wedding", "session")).toBe("test-wedding_session");
+  it("cookie names are those of Noces (each wedding has its own address); Secure in production, except the e2e server, never on Vercel", () => {
+    expect(cookieName("session")).toBe("noces_session");
     expect(cookieSecure({ NODE_ENV: "production" })).toBe(true);
     expect(cookieSecure({ NODE_ENV: "production", NOCES_ALLOW_INSECURE_COOKIE: "1" })).toBe(false);
     expect(cookieSecure({ NODE_ENV: "production", NOCES_ALLOW_INSECURE_COOKIE: "1", VERCEL: "1" })).toBe(true);
