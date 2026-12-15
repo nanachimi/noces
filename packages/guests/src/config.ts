@@ -2,8 +2,7 @@ import { languageIssues, localizedSchema, type Wedding, WeddingConfigError } fro
 import { z } from "zod";
 
 /*
- * Settings of the guests module, next to wedding.config.ts. The RSVP itself is configured in the
- * wedding: which celebrations ask for an answer (`celebrations[].rsvp`), the deadline and the most
+ * Settings of the guests module for one wedding. The RSVP itself is configured in the wedding: which celebrations ask for an answer (`celebrations[].rsvp`), the deadline and the most
  * people per invitation (`rsvp`).
  */
 

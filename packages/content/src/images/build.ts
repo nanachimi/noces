@@ -20,18 +20,18 @@ async function sources(dir: string, root = dir): Promise<string[]> {
 }
 
 /**
- * Generates the variants of every picture of `dir` (the app's private/ folder) into `dir/_gen/`:
- * AVIF and WebP at 480, 960 and 1600 px (never above the source), a blurred preview, and the
- * manifest read by the pages. Names carry a hash of the source: unchanged pictures are skipped,
- * and variants can be cached for ever. Files no longer used are removed. `referenced`: pictures
- * the content shows; one that is missing stops the build.
+ * Generates the variants of every picture of `dir` (a wedding's pictures) into `out` (default
+ * `dir/_gen/`; a wedding's `picturesDir`): AVIF and WebP at 480, 960 and 1600 px (never above the
+ * source), a blurred preview, and the manifest read by the pages. Names carry a hash of the
+ * source: unchanged pictures are skipped, and variants can be cached for ever. Files no longer
+ * used are removed. `referenced`: pictures the content shows; one that is missing stops the build.
  */
-export async function buildImages({ dir, referenced = [] }: { dir: string; referenced?: Iterable<string> }) {
+export async function buildImages({ dir, out, referenced = [] }: { dir: string; out?: string; referenced?: Iterable<string> }) {
   const files = await sources(dir);
   const missing = [...new Set(referenced)].filter((file) => !files.includes(file));
   if (missing.length > 0) throw new Error(`[noces] pictures named in the content but missing from ${dir}:\n${missing.map((f) => `  - ${f}`).join("\n")}`);
 
-  const gen = join(dir, GEN_FOLDER);
+  const gen = out ?? join(dir, GEN_FOLDER);
   await mkdir(gen, { recursive: true });
   const existing = new Set(await readdir(gen));
   const keep = new Set([MANIFEST_FILE, ".gitignore"]);

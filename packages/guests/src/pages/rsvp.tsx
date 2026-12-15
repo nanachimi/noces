@@ -1,17 +1,15 @@
 import { type Celebration, pickText, type UiLocale } from "@noces/core/config";
-import { getDb } from "@noces/core/db";
 import { formatDate, formatLongDate } from "@noces/core/format";
-import { INTL_LOCALE, isWeddingLocale, localePath } from "@noces/core/i18n";
-import { requireAccess } from "@noces/core/server";
-import { wedding } from "@noces/wedding";
+import { INTL_LOCALE, isUiLocale, localePath } from "@noces/core/i18n";
+import { requireAccess, requireLocale, weddingDb } from "@noces/core/server";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
-import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
+import { getMessages, getTranslations } from "next-intl/server";
 import { type ReactNode, Suspense } from "react";
 import { rsvpCelebrations } from "../config";
 import { canAnswer } from "../module";
+import { guestsSite } from "../server";
 import { rsvpClosed } from "../rsvp/model";
 import { type HouseholdPerson, householdOfCode, peopleOf } from "../rsvp/store";
 import { RsvpForm, type RsvpFormRow } from "./rsvp-form";
@@ -20,7 +18,7 @@ type Props = { params: Promise<{ locale: string }>; searchParams: Promise<Record
 
 export async function generateMetadata({ params }: Pick<Props, "params">): Promise<Metadata> {
   const { locale } = await params;
-  if (!isWeddingLocale(locale)) return {};
+  if (!isUiLocale(locale)) return {};
   const t = await getTranslations({ locale, namespace: "guests.rsvp" });
   return { title: t("metaTitle"), robots: { index: false, follow: false } };
 }
@@ -53,13 +51,12 @@ function Header({ title, children }: { title: string; children?: ReactNode }) {
 
 async function Rsvp({ params, searchParams }: Props) {
   const { locale } = await params;
-  if (!isWeddingLocale(locale)) notFound();
-  setRequestLocale(locale);
+  await requireLocale(locale);
+  const { wedding } = await guestsSite();
   const access = await requireAccess(locale);
   const query = await searchParams;
   const t = await getTranslations({ locale, namespace: "guests.rsvp" });
-  const db = getDb();
-  const household = canAnswer(access) ? await householdOfCode(db, access.codeId) : null;
+  const household = canAnswer(access) ? await weddingDb((db) => householdOfCode(db, access.codeId)) : null;
   const deadline = wedding.rsvp?.deadline;
 
   if (!household || !deadline) {
@@ -73,7 +70,7 @@ async function Rsvp({ params, searchParams }: Props) {
   }
 
   const celebrations = rsvpCelebrations(access.celebrations);
-  const people = await peopleOf(db, [household.id]);
+  const people = await weddingDb((db) => peopleOf(db, [household.id]));
   const closed = rsvpClosed(deadline, wedding.timeZone, new Date());
   const answeredAt = household.answeredAt;
   const editing = query.edit === "1" && !closed;

@@ -1,21 +1,21 @@
 import { requireAccess } from "@noces/core/server";
 import { notFound } from "next/navigation";
-import { getContent } from "../content";
+import { currentContent } from "../content";
 import { tr } from "../text";
 import { Blocks } from "../ui/blocks";
 import { ui } from "../ui/classes";
 import { PageHeader } from "../ui/page-header";
 import { type PageProps, pageLocale, pageMetadata } from "./common";
 
-export const generateMetadata = pageMetadata("content.nav", (locale) => {
-  const story = getContent().story;
+export const generateMetadata = pageMetadata("content.nav", async (locale) => {
+  const story = (await currentContent()).story;
   return story ? tr(story.title, locale) : undefined;
 });
 
 /** The couple's story: title, lead, cover photo and the text in reading order. */
 export default async function StoryPage(props: PageProps) {
   const locale = await pageLocale(props);
-  const story = getContent().story;
+  const story = (await currentContent()).story;
   if (!story) notFound();
   return (
     <>
@@ -28,7 +28,7 @@ export default async function StoryPage(props: PageProps) {
 async function Story({ locale }: { locale: string }) {
   // Behind the code like every page (proxy.ts), checked again here.
   await requireAccess(locale);
-  const story = getContent().story!;
+  const story = (await currentContent()).story!;
   return (
     <article className={`${ui.container} max-w-3xl py-12 text-lg text-text sm:py-16`} data-testid="story">
       <Blocks blocks={story.blocks} locale={locale} />

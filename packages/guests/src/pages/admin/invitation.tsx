@@ -1,13 +1,12 @@
 import { adminMetadata, getAdminI18n } from "@noces/core/admin/server";
 import { Badge, CopyButton, Notice, PageTitle, Panel, primaryButton, secondaryButton } from "@noces/core/admin/ui";
-import { getDb } from "@noces/core/db";
-import { wedding } from "@noces/wedding";
+import { weddingDb } from "@noces/core/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { mailtoUrl, whatsappUrl } from "../../invitations/message";
 import { stageOf } from "../../invitations/report";
 import { getInvitation } from "../../invitations/store";
-import { askedCelebrations, invitationMessage, invitationOptions, invitationUrl, languageOptions, levelShows } from "../../server";
+import { askedCelebrations, guestsSite, invitationMessage, invitationOptions, invitationUrl, languageOptions, levelShows } from "../../server";
 import { deleteInvitationAction, markSentAction, regenerateLinkAction } from "./actions";
 import { InvitationForm } from "./invitation-form";
 
@@ -20,18 +19,19 @@ const linkClass = "inline-flex min-h-11 items-center justify-center gap-2 rounde
 /** An invitation: its link and message to send, its answer, its details, deletion. */
 export default async function InvitationPage({ params, searchParams }: Props) {
   const { t, date, pick, locale } = await getAdminI18n();
+  const { wedding, config } = await guestsSite();
   const { id } = await params;
   const query = await searchParams;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const row = await getInvitation(getDb(), id);
+  const row = await weddingDb((db) => getInvitation(db, id));
   if (!row) notFound();
   const { household, link, people } = row;
   const level = wedding.accessLevels.find((l) => l.id === household.level);
   const notice = typeof query.notice === "string" && NOTICES.includes(query.notice) ? query.notice : null;
   const url = link ? await invitationUrl(link.codeId, household.locale) : null;
-  const message = url ? invitationMessage(household.name, url, household.locale) : null;
-  const language = languageOptions(locale).find((l) => l.id === household.locale)?.label ?? household.locale;
-  const celebrations = askedCelebrations().filter((c) => levelShows(household.level, c.id));
+  const message = url ? invitationMessage(wedding, config, household.name, url, household.locale) : null;
+  const language = languageOptions(wedding, locale).find((l) => l.id === household.locale)?.label ?? household.locale;
+  const celebrations = askedCelebrations(wedding).filter((c) => levelShows(wedding)(household.level, c.id));
   const hidden = <input type="hidden" name="id" value={household.id} />;
   const stage = stageOf(row);
   const adults = people.filter((p) => !p.isChild);
@@ -137,8 +137,8 @@ export default async function InvitationPage({ params, searchParams }: Props) {
                 notes: household.notes ?? "",
               }}
               levels={wedding.accessLevels.map((l) => ({ id: l.id, label: pick(l.label) }))}
-              locales={languageOptions(locale)}
-              maxPeople={invitationOptions().maxPeople}
+              locales={languageOptions(wedding, locale)}
+              maxPeople={invitationOptions(wedding).maxPeople}
             />
           </Panel>
         </div>

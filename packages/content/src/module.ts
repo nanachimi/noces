@@ -1,5 +1,4 @@
-import type { Wedding } from "@noces/core/config";
-import type { NocesModule, SiteNavItem } from "@noces/core/modules";
+import { defineModule, type SiteNavItem } from "@noces/core/modules";
 import { type Content, type ContentInput, defineContent } from "./config";
 import { contentMessages } from "./i18n/messages";
 import { type ContentPage, visiblePages } from "./visibility";
@@ -13,29 +12,26 @@ export const CONTENT_PAGES = {
   story: { path: "/story", pathnames: { fr: "/notre-histoire", de: "/unsere-geschichte", en: "/our-story" } },
 } as const satisfies Record<ContentPage, unknown>;
 
-export type ContentModule = NocesModule & { name: "content"; content: Content };
+const PAGES = Object.keys(CONTENT_PAGES) as ContentPage[];
 
 /**
- * The content module of a wedding, for `export const modules` in wedding.config.ts:
- * `contentModule(wedding, { programme: {…}, faq: {…} })`. Only the pages the couple writes exist:
- * their addresses and menu entries; a menu entry is hidden from a session with nothing to see there.
+ * The content module, for `export const modules` in noces.config.ts. A wedding enables it with its
+ * content as settings (`{ name: "content", settings: { programme: {…}, faq: {…} } }`), validated
+ * against the wedding. Only the pages the couple writes exist for that wedding (404 otherwise);
+ * a menu entry is hidden from a session with nothing to see there.
  */
-export function contentModule(wedding: Wedding, input: ContentInput): ContentModule {
-  const content = defineContent(wedding, input);
-  const pages = (Object.keys(CONTENT_PAGES) as ContentPage[]).filter((page) => content[page] !== undefined);
-  return {
-    name: "content",
-    content,
-    messages: contentMessages,
-    pathnames: Object.fromEntries(pages.map((page) => [CONTENT_PAGES[page].path, CONTENT_PAGES[page].pathnames])),
-    site: {
-      nav: pages.map(
-        (page): SiteNavItem => ({
-          href: CONTENT_PAGES[page].path,
-          label: `content.nav.${page}`,
-          visible: ({ celebrations }) => visiblePages(content, celebrations)[page],
-        }),
-      ),
-    },
-  };
-}
+export const contentModule = defineModule<Content>({
+  name: "content",
+  messages: contentMessages,
+  settings: (wedding, input) => defineContent(wedding, input as ContentInput),
+  pathnames: Object.fromEntries(PAGES.map((page) => [CONTENT_PAGES[page].path, CONTENT_PAGES[page].pathnames])),
+  site: {
+    nav: PAGES.map(
+      (page): SiteNavItem<Content> => ({
+        href: CONTENT_PAGES[page].path,
+        label: `content.nav.${page}`,
+        visible: ({ celebrations }, { settings }) => visiblePages(settings, celebrations)[page],
+      }),
+    ),
+  },
+});

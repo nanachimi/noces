@@ -3,8 +3,8 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   resolve: {
-    // Tests run against a fictitious wedding, like any app aliases its own wedding.config.ts.
-    alias: { "@noces/wedding": fileURLToPath(new URL("./tests/fixtures/wedding.ts", import.meta.url)) },
+    // Tests run with the modules of a fictitious app, like any app aliases its own noces.config.ts.
+    alias: { "@noces/app": fileURLToPath(new URL("./tests/fixtures/app.ts", import.meta.url)) },
   },
   test: {
     include: ["tests/**/*.test.ts"],

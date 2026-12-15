@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { shownVenue } from "../celebration";
 import type { ProgrammeEntry } from "../config";
-import { getContent } from "../content";
+import { currentContent } from "../content";
 import { tr } from "../text";
 import { ui } from "../ui/classes";
 import { MapLinks } from "../ui/map-links";
@@ -21,7 +21,7 @@ export const generateMetadata = pageMetadata("content.programme");
  */
 export default async function ProgrammePage(props: PageProps) {
   const locale = await pageLocale(props);
-  const programme = getContent().programme;
+  const programme = (await currentContent()).programme;
   if (!programme) notFound();
   const t = await getTranslations({ locale, namespace: "content.programme" });
   return (
@@ -34,7 +34,7 @@ export default async function ProgrammePage(props: PageProps) {
 
 async function Celebrations({ locale }: { locale: string }) {
   const access = await requireAccess(locale);
-  const entries = getContent().programme?.celebrations ?? {};
+  const entries = (await currentContent()).programme?.celebrations ?? {};
   return (
     <div className={`${ui.container} flex flex-col gap-10 py-12 sm:py-16`}>
       {access.celebrations.map((celebration) => (

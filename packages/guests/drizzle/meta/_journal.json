@@ -8,6 +8,13 @@
       "when": 1797289812159,
       "tag": "0000_guests",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797345587952,
+      "tag": "0001_tenancy",
+      "breakpoints": true
     }
   ]
 }

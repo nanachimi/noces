@@ -2,7 +2,6 @@ import { defineWedding } from "@noces/core/config";
 import { contentModule } from "../../src/module";
 
 export const wedding = defineWedding({
-  id: "test-wedding",
   couple: { partners: [{ firstName: "Alex" }, { firstName: "Robin" }] },
   locales: { default: "fr", supported: ["fr", "en"] },
   timeZone: "Europe/Paris",
@@ -70,4 +69,4 @@ export const contentInput = {
   },
 };
 
-export const modules = [contentModule(wedding, contentInput)];
+export const content = contentModule.settings!(wedding, contentInput);

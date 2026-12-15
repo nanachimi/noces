@@ -1,11 +1,10 @@
 import { formatDateList, formatHour, formatLongDate } from "@noces/core/format";
 import { localePath } from "@noces/core/i18n";
-import { requireAccess } from "@noces/core/server";
-import { wedding } from "@noces/wedding";
+import { currentSite, requireAccess } from "@noces/core/server";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { getContent } from "../content";
+import { currentContent } from "../content";
 import { PrivateImage } from "../images/private-image";
 import { CONTENT_PAGES } from "../module";
 import { tr } from "../text";
@@ -13,10 +12,10 @@ import { ui } from "../ui/classes";
 import { type ContentPage, visiblePages } from "../visibility";
 import { type PageProps, pageLocale } from "./common";
 
-const couple = () => wedding.couple.partners.map((p) => p.firstName).join(" & ");
+const couple = async () => (await currentSite()).wedding.couple.partners.map((p) => p.firstName).join(" & ");
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: { absolute: couple() }, robots: { index: false, follow: false } };
+  return { title: { absolute: await couple() }, robots: { index: false, follow: false } };
 }
 
 /**
@@ -30,7 +29,7 @@ export default async function HomePage(props: PageProps) {
 
 async function Home({ locale }: { locale: string }) {
   const access = await requireAccess(locale);
-  const content = getContent();
+  const content = await currentContent();
   const t = await getTranslations({ locale, namespace: "content" });
   const cities = [...new Set(access.celebrations.map((c) => c.venue.city))];
   const pages = visiblePages(content, access.celebrations);
@@ -42,7 +41,7 @@ async function Home({ locale }: { locale: string }) {
       <section className="bg-primary text-on-primary">
         <div className={`${ui.container} flex flex-col items-center gap-5 py-20 text-center sm:py-28`}>
           <p className="text-xs font-semibold tracking-[0.3em] uppercase">{t("home.eyebrow")}</p>
-          <h1 className="font-display text-5xl sm:text-7xl">{couple()}</h1>
+          <h1 className="font-display text-5xl sm:text-7xl">{await couple()}</h1>
           <div aria-hidden="true" className="h-px w-24 bg-accent" />
           {access.celebrations.length > 0 ? (
             <p data-testid="home-dates" className="font-display text-2xl">

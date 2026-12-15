@@ -2,8 +2,9 @@ import { requireAccess } from "@noces/core/server";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
-import { getContent } from "../content";
+import { currentContent } from "../content";
 import { privateImage } from "../images/manifest";
+import { currentSite } from "@noces/core/server";
 import { tr } from "../text";
 import { ui } from "../ui/classes";
 import { GalleryGrid } from "../ui/gallery-grid";
@@ -16,7 +17,7 @@ export const generateMetadata = pageMetadata("content.gallery");
 /** Gallery: the photos the session may see (filtered on the server), in the couple's order. */
 export default async function GalleryPage(props: PageProps) {
   const locale = await pageLocale(props);
-  const gallery = getContent().gallery;
+  const gallery = (await currentContent()).gallery;
   if (!gallery) notFound();
   const t = await getTranslations({ locale, namespace: "content.gallery" });
   return (
@@ -29,12 +30,13 @@ export default async function GalleryPage(props: PageProps) {
 
 async function Gallery({ locale }: { locale: string }) {
   const access = await requireAccess(locale);
-  const content = getContent();
+  const content = await currentContent();
+  const site = await currentSite();
   const photos = visiblePhotos(content, access.celebrations);
   if (photos.length === 0) notFound();
   const t = await getTranslations({ locale, namespace: "content.gallery" });
   const messages = (await getMessages()) as { content: { gallery: unknown } };
-  const items = photos.map((photo) => ({ file: photo.file, alt: tr(photo.alt, locale), position: photo.position, image: privateImage(photo.file) }));
+  const items = photos.map((photo) => ({ file: photo.file, alt: tr(photo.alt, locale), position: photo.position, image: privateImage(site.id, photo.file) }));
 
   return (
     <div className={`${ui.container} flex flex-col gap-8 py-12 sm:py-16`}>

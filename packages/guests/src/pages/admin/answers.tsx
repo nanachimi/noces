@@ -1,10 +1,10 @@
 import { adminMetadata, getAdminI18n } from "@noces/core/admin/server";
 import { PageTitle, Panel } from "@noces/core/admin/ui";
-import { getDb } from "@noces/core/db";
+import { weddingDb } from "@noces/core/server";
 import { formatLongDate } from "@noces/core/format";
 import { tallies } from "../../invitations/report";
 import { listInvitations } from "../../invitations/store";
-import { askedCelebrations, levelShows } from "../../server";
+import { askedCelebrations, guestsSite, levelShows } from "../../server";
 
 export const generateMetadata = () => adminMetadata("answers.title");
 
@@ -14,12 +14,13 @@ const secondary =
 /** For each celebration that asks for an answer: who comes, who does not, how many have not answered. */
 export default async function AnswersPage() {
   const { t, pick, locale } = await getAdminI18n();
-  const celebrations = askedCelebrations();
-  const rows = await listInvitations(getDb());
+  const { wedding } = await guestsSite();
+  const celebrations = askedCelebrations(wedding);
+  const rows = await weddingDb(listInvitations);
   const counts = tallies(
     rows,
     celebrations.map((c) => c.id),
-    levelShows,
+    levelShows(wedding),
   );
   const split = (list: { isChild: boolean }[]) => ({ adults: list.filter((p) => !p.isChild).length, children: list.filter((p) => p.isChild).length });
 

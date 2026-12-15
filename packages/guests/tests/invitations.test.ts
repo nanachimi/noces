@@ -1,13 +1,13 @@
 import { findPersonalLink, linkToken } from "@noces/core/access";
 import { accessCodes } from "@noces/core/db";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { households } from "../src/db/schema";
 import { type InvitationInput, normalizePhone, parseInvitationForm, splitName } from "../src/invitations/form";
 import { fillMessage, mailtoUrl, whatsappUrl } from "../src/invitations/message";
 import { answersCsv, csvCell, invitedCount, matchesQuery, stageOf, tallies } from "../src/invitations/report";
 import { createInvitation, deleteInvitation, getInvitation, listInvitations, markSent, regenerateLink, updateInvitation } from "../src/invitations/store";
-import { saveAnswer } from "../src/rsvp/store";
+import { householdOfCode, peopleOf, saveAnswer } from "../src/rsvp/store";
 import { testDb } from "./db";
 
 const options = { levels: ["all", "ceremony"], locales: ["fr", "en"], maxPeople: 12 };
@@ -78,6 +78,33 @@ describe("invitations in the database", () => {
     db = await testDb();
   });
   afterAll(() => db.close());
+
+  it("a wedding never sees, changes or answers another's invitations", async () => {
+    const { householdId, codeId } = await db.asMine((tx) => createInvitation(tx, input({ name: "Famille Isolée", adultNames: ["Sam Isolé"] })));
+    expect((await db.asMine(listInvitations)).map((r) => r.household.name)).toContain("Famille Isolée");
+    expect((await db.asOther(listInvitations)).map((r) => r.household.name)).not.toContain("Famille Isolée");
+    expect(await db.asOther((tx) => getInvitation(tx, householdId))).toBeNull();
+    expect(await db.asOther((tx) => householdOfCode(tx, codeId))).toBeNull();
+    expect(await db.asOther((tx) => findPersonalLink(tx, linkToken(codeId)))).toBeNull();
+    expect(await db.asOther((tx) => peopleOf(tx, [householdId]))).toEqual([]);
+    expect(await db.asOther((tx) => updateInvitation(tx, householdId, input()))).toEqual({ ok: false, error: "notFound" });
+    expect(await db.asOther((tx) => deleteInvitation(tx, householdId))).toBeNull();
+    await expect(
+      db.asOther((tx) => saveAnswer(tx, { householdId, codeId, locale: "fr", celebrations: ["party"], people: [{ id: null, firstName: "Intrus", lastName: "", isChild: false, attending: { party: true } }] })),
+    ).rejects.toThrow(/Unknown household/);
+    const row = (await db.asMine((tx) => getInvitation(tx, householdId)))!;
+    expect(row.household.answeredAt).toBeNull();
+    expect(row.people.map((p) => p.firstName)).toEqual(["Sam"]);
+  });
+
+  it("every table of the module belongs to a wedding, with row-level security forced", async () => {
+    const result = (await db.db.execute(sql`
+      select c.relname as name, c.relrowsecurity and c.relforcerowsecurity as isolated
+      from pg_class c join pg_namespace n on n.oid = c.relnamespace
+      where n.nspname = 'public' and c.relkind = 'r' and c.relname in ('households', 'guests', 'guest_attendance', 'invitation_links', 'rsvp_submissions')`)) as unknown as { rows: { name: string; isolated: boolean }[] };
+    expect(result.rows).toHaveLength(5);
+    for (const table of result.rows) expect(table, table.name).toMatchObject({ isolated: true });
+  });
 
   it("people replaced until the answer, numbers never under the answer, level and name on the link", async () => {
     const { householdId, codeId } = await createInvitation(db.db, input());

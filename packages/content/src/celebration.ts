@@ -33,6 +33,8 @@ type IcsLabels = { startsAt: (time: string) => string; timeToConfirm: string };
  */
 export function celebrationIcs(options: {
   wedding: Wedding;
+  /** Address of the wedding, in the event's identifiers. */
+  weddingSlug: string;
   celebration: Celebration;
   entry?: ProgrammeEntry;
   locale: string;
@@ -41,7 +43,7 @@ export function celebrationIcs(options: {
   url?: string;
   stamp?: Date;
 }) {
-  const { wedding, celebration: c, entry, locale, labels } = options;
+  const { wedding, weddingSlug, celebration: c, entry, locale, labels } = options;
   const text = (value: Record<string, string>) => pickText(value, locale, wedding.locales.default);
   const venue = shownVenue(c, entry);
   const start = c.time ? wallTimeToUtc(c.date, c.time, wedding.timeZone) : undefined;
@@ -49,7 +51,7 @@ export function celebrationIcs(options: {
   const [a, b] = wedding.couple.partners;
   return buildIcs(
     {
-      uid: `${c.id}-${c.date}@${wedding.id}.noces`,
+      uid: `${c.id}-${c.date}@${weddingSlug}.noces`,
       start,
       end,
       date: c.date,
@@ -59,6 +61,6 @@ export function celebrationIcs(options: {
       url: options.url,
       stamp: options.stamp ?? new Date(),
     },
-    `-//Noces//${wedding.id}//EN`,
+    `-//Noces//${weddingSlug}//EN`,
   );
 }

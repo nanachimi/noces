@@ -9,6 +9,7 @@
     "./module": "./src/module.ts",
     "./config": "./src/config.ts",
     "./images/build": "./src/images/build.ts",
+    "./images/manifest": "./src/images/manifest.ts",
     "./pages/home": "./src/pages/home.tsx",
     "./pages/programme": "./src/pages/programme.tsx",
     "./pages/info": "./src/pages/info.tsx",

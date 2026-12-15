@@ -1,10 +1,11 @@
-import { accessCodes } from "@noces/core/db";
+import { accessCodes, weddingIdColumn } from "@noces/core/db";
 import { boolean, check, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
 /*
  * Tables of the guests module: invited households, their people, the answers per celebration,
- * the personal links (access codes of core) and every answer sent. Core never references them.
+ * the personal links (access codes of core) and every answer sent. Each belongs to one wedding
+ * (`wedding_id`, row-level security: migration 0001). Core never references them.
  */
 
 /**
@@ -16,8 +17,9 @@ export const households = pgTable(
   "households",
   {
     id: uuid("id").primaryKey().defaultRandom(),
+    weddingId: weddingIdColumn(),
     name: text("name").notNull(),
-    /** Access level id from wedding.config.ts, given to its personal link. */
+    /** Access level id of the wedding, given to its personal link. */
     level: text("level").notNull(),
     locale: text("locale").notNull(),
     adults: integer("adults").notNull(),
@@ -31,7 +33,7 @@ export const households = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [check("households_people_check", sql`${table.adults} >= 1 AND ${table.children} >= 0`)],
+  (table) => [index("households_wedding_id_idx").on(table.weddingId), check("households_people_check", sql`${table.adults} >= 1 AND ${table.children} >= 0`)],
 );
 
 /** People of a household: named by the couple, then completed or corrected by the household's answer. */
@@ -39,6 +41,7 @@ export const guests = pgTable(
   "guests",
   {
     id: uuid("id").primaryKey().defaultRandom(),
+    weddingId: weddingIdColumn(),
     householdId: uuid("household_id")
       .notNull()
       .references(() => households.id, { onDelete: "cascade" }),
@@ -49,20 +52,21 @@ export const guests = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index("guests_household_id_idx").on(table.householdId, table.sortOrder)],
+  (table) => [index("guests_household_id_idx").on(table.householdId, table.sortOrder), index("guests_wedding_id_idx").on(table.weddingId)],
 );
 
-/** Whether a person comes to a celebration (celebration id from wedding.config.ts). */
+/** Whether a person comes to a celebration (celebration id of the wedding). */
 export const attendance = pgTable(
   "guest_attendance",
   {
+    weddingId: weddingIdColumn(),
     guestId: uuid("guest_id")
       .notNull()
       .references(() => guests.id, { onDelete: "cascade" }),
     celebration: text("celebration").notNull(),
     attending: boolean("attending").notNull(),
   },
-  (table) => [primaryKey({ columns: [table.guestId, table.celebration] })],
+  (table) => [primaryKey({ columns: [table.guestId, table.celebration] }), index("guest_attendance_wedding_id_idx").on(table.weddingId)],
 );
 
 /**
@@ -75,13 +79,14 @@ export const invitationLinks = pgTable(
     codeId: uuid("code_id")
       .primaryKey()
       .references(() => accessCodes.id, { onDelete: "cascade" }),
+    weddingId: weddingIdColumn(),
     householdId: uuid("household_id")
       .notNull()
       .references(() => households.id, { onDelete: "cascade" }),
     sentAt: timestamp("sent_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index("invitation_links_household_id_idx").on(table.householdId)],
+  (table) => [index("invitation_links_household_id_idx").on(table.householdId), index("invitation_links_wedding_id_idx").on(table.weddingId)],
 );
 
 /** Every answer sent, as validated and saved (history); `replaced`: an earlier answer existed. */
@@ -89,6 +94,7 @@ export const rsvpSubmissions = pgTable(
   "rsvp_submissions",
   {
     id: uuid("id").primaryKey().defaultRandom(),
+    weddingId: weddingIdColumn(),
     householdId: uuid("household_id")
       .notNull()
       .references(() => households.id, { onDelete: "cascade" }),
@@ -98,5 +104,5 @@ export const rsvpSubmissions = pgTable(
     payload: jsonb("payload").notNull(),
     submittedAt: timestamp("submitted_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index("rsvp_submissions_household_id_idx").on(table.householdId, table.submittedAt)],
+  (table) => [index("rsvp_submissions_household_id_idx").on(table.householdId, table.submittedAt), index("rsvp_submissions_wedding_id_idx").on(table.weddingId)],
 );

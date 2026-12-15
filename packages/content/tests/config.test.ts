@@ -70,16 +70,22 @@ describe("defineContent", () => {
 });
 
 describe("contentModule", () => {
-  it("declares only the pages the couple wrote, with their addresses and menu entries", () => {
-    const module = contentModule(wedding, { faq: contentInput.faq });
-    expect(module.pathnames).toEqual({ "/faq": { fr: "/faq", de: "/faq", en: "/faq" } });
-    expect(module.site?.nav?.map((n) => n.label)).toEqual(["content.nav.faq"]);
+  const session = (ids: string[]) => ({ celebrations: wedding.celebrations.filter((c) => ids.includes(c.id)), kind: "collective" as const, actions: [] });
+  const visible = (settings: object, href: string, ids: string[]) => {
+    const item = contentModule.site?.nav?.find((n) => n.href === href);
+    return item?.visible?.(session(ids), { wedding, settings: contentModule.settings!(wedding, settings) });
+  };
+
+  it("declares every page it may serve; its settings are the wedding's content, validated against it", () => {
+    expect(Object.keys(contentModule.pathnames ?? {})).toEqual(["/programme", "/info", "/faq", "/gallery", "/story"]);
+    expect(() => contentModule.settings!(wedding, { faq: { sections: [] } })).toThrow(WeddingConfigError);
   });
 
-  it("hides a menu entry from a session with nothing to see there", () => {
-    const module = contentModule(wedding, { gallery: { photos: [contentInput.gallery.photos[1]!] } });
-    const gallery = module.site?.nav?.find((n) => n.href === "/gallery");
-    expect(gallery?.visible?.({ celebrations: wedding.celebrations.filter((c) => c.id === "party"), kind: "collective", actions: [] })).toBe(false);
-    expect(gallery?.visible?.({ celebrations: wedding.celebrations, kind: "collective", actions: [] })).toBe(true);
+  it("shows a menu entry only for a page the couple wrote, with something for the session", () => {
+    expect(visible({ faq: contentInput.faq }, "/faq", ["civil", "party"])).toBe(true);
+    expect(visible({ faq: contentInput.faq }, "/story", ["civil", "party"])).toBe(false);
+    const gallery = { gallery: { photos: [contentInput.gallery.photos[1]!] } };
+    expect(visible(gallery, "/gallery", ["party"])).toBe(false);
+    expect(visible(gallery, "/gallery", ["civil", "party"])).toBe(true);
   });
 });

@@ -1,9 +1,6 @@
 import { defineWedding } from "@noces/core/config";
-import type { NocesModule } from "@noces/core/modules";
-import { guestsModule } from "../../src/module";
 
 export const wedding = defineWedding({
-  id: "test-wedding",
   couple: { partners: [{ firstName: "Alex" }, { firstName: "Robin" }] },
   locales: { default: "fr", supported: ["fr", "en"] },
   timeZone: "Europe/Paris",
@@ -25,5 +22,3 @@ export const wedding = defineWedding({
     deletionDate: "2028-09-30",
   },
 });
-
-export const modules: NocesModule[] = [guestsModule(wedding)];

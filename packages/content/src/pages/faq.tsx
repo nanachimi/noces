@@ -1,7 +1,7 @@
 import { requireAccess } from "@noces/core/server";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { getContent } from "../content";
+import { currentContent } from "../content";
 import { tr } from "../text";
 import { Blocks } from "../ui/blocks";
 import { ui } from "../ui/classes";
@@ -17,7 +17,7 @@ export const generateMetadata = pageMetadata("content.faq");
  */
 export default async function FaqPage(props: PageProps) {
   const locale = await pageLocale(props);
-  const faq = getContent().faq;
+  const faq = (await currentContent()).faq;
   if (!faq) notFound();
   const t = await getTranslations({ locale, namespace: "content.faq" });
   return (
@@ -30,7 +30,7 @@ export default async function FaqPage(props: PageProps) {
 
 async function Faq({ locale }: { locale: string }) {
   const access = await requireAccess(locale);
-  const sections = visibleFaq(getContent(), access.celebrations);
+  const sections = visibleFaq(await currentContent(), access.celebrations);
   if (sections.length === 0) notFound();
   const t = await getTranslations({ locale, namespace: "content.faq" });
 

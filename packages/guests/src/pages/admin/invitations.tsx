@@ -1,10 +1,10 @@
 import { adminMetadata, getAdminI18n } from "@noces/core/admin/server";
 import { Badge, ButtonLink, field, Notice, PageTitle, secondaryButton, Stat } from "@noces/core/admin/ui";
-import { getDb } from "@noces/core/db";
-import { wedding } from "@noces/wedding";
+import { weddingDb } from "@noces/core/server";
 import Link from "next/link";
 import { invitedCount, matchesQuery, STAGES, type Stage, stageOf } from "../../invitations/report";
 import { listInvitations } from "../../invitations/store";
+import { guestsSite } from "../../server";
 
 export const generateMetadata = () => adminMetadata("invitations.title");
 
@@ -15,10 +15,11 @@ const isStage = (value: unknown): value is Stage => typeof value === "string" &&
 /** Invitations: figures, filters by stage, search, then one line per household. */
 export default async function InvitationsPage({ searchParams }: Props) {
   const { t, pick } = await getAdminI18n();
+  const { wedding } = await guestsSite();
   const query = await searchParams;
   const stage = isStage(query.stage) ? query.stage : null;
   const q = typeof query.q === "string" ? query.q.slice(0, 100) : "";
-  const rows = await listInvitations(getDb());
+  const rows = await weddingDb(listInvitations);
   const stages = rows.map(stageOf);
   const shown = rows.filter((row, i) => (!stage || stages[i] === stage) && matchesQuery(row, q));
   const answered = stages.filter((s) => s === "answered").length;

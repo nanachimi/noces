@@ -3,8 +3,8 @@ import { z } from "zod";
 
 /*
  * The content of one wedding: home, programme details, practical information, contacts, FAQ,
- * gallery and story. Written by the couple next to wedding.config.ts (often in content/*.ts files
- * imported there), validated once at start-up against the wedding by `defineContent`.
+ * gallery and story: the settings of the content module for that wedding, validated against it by
+ * `defineContent` when saved and when read.
  *
  * Visibility: anything with `celebrations` is shown only to sessions whose access level reveals at
  * least one of those celebrations (decided on the server); without it, to every session.
@@ -15,10 +15,10 @@ const localized = localizedSchema;
 /** Shown only to sessions that see at least one of these celebrations. */
 const celebrations = z.array(idSchema).min(1).optional();
 
-/** A picture of the app's private/ folder (never public), path relative to it: "gallery/lake.jpg". */
+/** A picture of the wedding (never public), path among its pictures: "gallery/lake.jpg". */
 export const privateFileSchema = z
   .string()
-  .regex(/^[\w-]+(\/[\w-]+)*\.(jpe?g|png|webp)$/i, "a JPEG, PNG or WebP file inside private/, e.g. gallery/lake.jpg");
+  .regex(/^[\w-]+(\/[\w-]+)*\.(jpe?g|png|webp)$/i, "a JPEG, PNG or WebP file among the wedding's pictures, e.g. gallery/lake.jpg");
 
 const photo = z.object({
   file: privateFileSchema,
@@ -114,7 +114,7 @@ export const contentSchema = z.object({
   programme: z
     .object({
       intro: localized.optional(),
-      /** Details per celebration id (the celebrations themselves are in wedding.config.ts). */
+      /** Details per celebration id (the celebrations themselves are in the wedding's configuration). */
       celebrations: z.record(idSchema, programmeEntry).default({}),
     })
     .optional(),

@@ -26,7 +26,7 @@ describe("iCalendar", () => {
   });
 
   it("a timed celebration with a confirmed venue", () => {
-    const ics = unfold(celebrationIcs({ wedding, celebration: civil, entry: content.programme?.celebrations.civil, locale: "fr", labels, url: "https://example.com/fr/programme#civil", stamp }));
+    const ics = unfold(celebrationIcs({ wedding, weddingSlug: "test-wedding", celebration: civil, entry: content.programme?.celebrations.civil, locale: "fr", labels, url: "https://example.com/fr/programme#civil", stamp }));
     expect(ics).toContain("DTSTART:20280512T133000Z\r\nDTEND:20280512T141500Z");
     expect(ics).toContain("SUMMARY:Civil · Alex & Robin");
     expect(ics).toContain("DESCRIPTION:Rendez-vous à 15:30\\nÀ la mairie");
@@ -37,7 +37,7 @@ describe("iCalendar", () => {
   });
 
   it("time to be confirmed: the whole day; venue not confirmed: the city only", () => {
-    const ics = unfold(celebrationIcs({ wedding, celebration: party, locale: "en", labels, stamp }));
+    const ics = unfold(celebrationIcs({ wedding, weddingSlug: "test-wedding", celebration: party, locale: "en", labels, stamp }));
     expect(ics).toContain("DTSTART;VALUE=DATE:20280513\r\nDTEND;VALUE=DATE:20280514");
     expect(ics).toContain("DESCRIPTION:Horaire à confirmer");
     expect(ics).toContain("LOCATION:Nantes\\, France");

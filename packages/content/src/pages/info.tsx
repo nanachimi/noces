@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { shownVenue } from "../celebration";
 import type { Contact } from "../config";
-import { getContent } from "../content";
+import { currentContent } from "../content";
 import { tr } from "../text";
 import { Blocks } from "../ui/blocks";
 import { ui } from "../ui/classes";
@@ -22,7 +22,7 @@ export const generateMetadata = pageMetadata("content.info");
  */
 export default async function InfoPage(props: PageProps) {
   const locale = await pageLocale(props);
-  const info = getContent().info;
+  const info = (await currentContent()).info;
   if (!info) notFound();
   const t = await getTranslations({ locale, namespace: "content.info" });
   return (
@@ -37,7 +37,7 @@ const whatsappUrl = (phone: string) => `https://wa.me/${phone.replace(/\D/g, "")
 
 async function Info({ locale }: { locale: string }) {
   const access = await requireAccess(locale);
-  const content = getContent();
+  const content = await currentContent();
   const t = await getTranslations({ locale, namespace: "content.info" });
   const showVenues = Boolean(content.info?.venues) && access.celebrations.length > 0;
   const sections = visibleInfoSections(content, access.celebrations);

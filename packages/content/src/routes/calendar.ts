@@ -1,11 +1,11 @@
 import { formatHour } from "@noces/core/format";
-import { isWeddingLocale, localePath } from "@noces/core/i18n";
-import { getAccess } from "@noces/core/server";
-import { wedding } from "@noces/wedding";
+import { localePath } from "@noces/core/i18n";
+import { actionLocale, currentSite, getAccess } from "@noces/core/server";
+import { siteOrigin } from "@noces/core/site-url";
 import type { NextRequest } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { celebrationIcs } from "../celebration";
-import { getContent } from "../content";
+import { currentContent } from "../content";
 
 /**
  * GET /api/calendar/<celebration id>?locale=fr: "Add to my calendar", for a celebration the
@@ -18,18 +18,19 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const celebration = access.celebrations.find((c) => c.id === id);
   if (!celebration) return new Response("Not found", { status: 404 });
 
-  const requested = request.nextUrl.searchParams.get("locale");
-  const locale = isWeddingLocale(requested) ? requested : wedding.locales.default;
+  const { wedding, slug } = await currentSite();
+  const locale = await actionLocale(request.nextUrl.searchParams.get("locale"));
   const t = await getTranslations({ locale, namespace: "content.calendar" });
   const body = celebrationIcs({
     wedding,
+    weddingSlug: slug,
     celebration,
-    entry: getContent().programme?.celebrations[id],
+    entry: (await currentContent()).programme?.celebrations[id],
     locale,
     labels: { startsAt: (time) => t("startsAt", { time: formatHour(time, locale) }), timeToConfirm: t("timeToConfirm") },
-    url: new URL(`${localePath(locale, "/programme")}#${id}`, request.nextUrl.origin).toString(),
+    url: `${await siteOrigin()}${localePath(locale, "/programme")}#${id}`,
   });
-  const name = `${wedding.id}-${id}`.replace(/[^a-z0-9-]/g, "");
+  const name = `${slug}-${id}`.replace(/[^a-z0-9-]/g, "");
   return new Response(body, {
     headers: {
       "content-type": "text/calendar; charset=utf-8",
