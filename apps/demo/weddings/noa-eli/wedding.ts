@@ -26,7 +26,8 @@ export default defineWeddingFile({
     ],
     accessLevels: [{ id: "guests", label: t("Invités", "Guests"), celebrations: ["party"] }],
     rsvp: { deadline: "2029-07-31", maxGuests: 6 },
-    theme: { colors: { primary: "#2f4a3a", accent: "#e0b973" } },
+    // A ready-made theme, with one colour of its own.
+    theme: { preset: "garden", colors: { accent: "#e0b973" } },
     legal: {
       publisher: "Noa B. et Eli V.",
       contactEmail: "hello@example.org",

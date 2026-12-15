@@ -21,27 +21,29 @@
     "wedding:import": "tsx --env-file-if-exists=.env.local scripts/wedding-import.ts"
   },
   "dependencies": {
-    "@noces/core": "workspace:*",
-    "next": "16.4.5",
-    "react": "19.3.0",
-    "react-dom": "19.3.0",
-    "next-intl": "^4.14.9",
     "@noces/content": "workspace:*",
-    "@noces/guests": "workspace:*"
+    "@noces/core": "workspace:*",
+    "@noces/guests": "workspace:*",
+    "@noces/ui": "workspace:*",
+    "next": "16.4.5",
+    "next-intl": "^4.14.9",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.65.0",
+    "@tailwindcss/postcss": "^4",
     "@types/node": "^24",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "drizzle-orm": "^0.45.4",
     "eslint": "^9",
     "eslint-config-next": "16.4.5",
-    "typescript": "^5",
-    "tsx": "^4.23.15",
-    "tailwindcss": "^4",
-    "@tailwindcss/postcss": "^4",
     "postgres": "^4.1.0",
-    "drizzle-orm": "^0.45.4",
-    "sharp": "^0.35.6"
+    "sharp": "^0.35.6",
+    "tailwindcss": "^4",
+    "tsx": "^4.23.15",
+    "typescript": "^5"
   }
 }

@@ -27,7 +27,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   setRequestLocale(locale);
   return (
     // Theme colours of the wedding (checked for contrast when its configuration is saved).
-    <html lang={locale} style={themeStyle(wedding.theme.colors) as CSSProperties}>
+    <html lang={locale} style={themeStyle(wedding.theme) as CSSProperties}>
       <body className="min-h-dvh antialiased">{children}</body>
     </html>
   );

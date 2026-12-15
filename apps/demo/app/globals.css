@@ -1,7 +1,8 @@
 @import "tailwindcss";
-@import "@noces/core/theme.css";
+@import "@noces/ui/theme.css";
 
 /* Classes used by Noces packages (TypeScript sources). */
+@source "../node_modules/@noces/ui/src";
 @source "../node_modules/@noces/core/src";
 @source "../node_modules/@noces/content/src";
 @source "../node_modules/@noces/guests/src";
