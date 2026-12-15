@@ -25,8 +25,7 @@ Noces becomes a **hosted service** for couples who do not write code: one platfo
 | `packages/guests` | Invitations per household and their personal links, RSVP, answers in the back-office |
 | `packages/platform` | Sign-up, couple accounts and co-organisers, onboarding, super-admin, billing, data lifecycle |
 | `packages/<module>` | One package per module |
-| `apps/web` | The service: platform pages on the root domain, wedding sites on `<slug>.<root domain>` (later custom domains) |
-| `apps/demo` → seed | "Camille & Sacha", fictitious wedding imported into the database for development, end-to-end tests and screenshots |
+| `apps/demo` | The service as it stands: wedding sites on `<slug>.<root domain>`, the modules it offers (`noces.config.ts`), two fictitious weddings (`weddings/camille-sacha`, `weddings/noa-eli`) imported for development, end-to-end tests and screenshots; platform pages on the root domain come in phase 7 |
 
 ## Phases
 
@@ -36,7 +35,7 @@ Noces becomes a **hosted service** for couples who do not write code: one platfo
 | 1 | Core | Collective access codes, sessions, `proxy.ts` gate, access levels, i18n (fr, de, en) with translated addresses, theme with WCAG contrast checks, back-office, legal pages ✅ |
 | 2 | Content | Home, programme and calendar files, practical information, contacts, FAQ, gallery, story; private pictures; guest-site layout and menu from the modules ✅ |
 | 3 | Guests | Invitations per household, personal links, RSVP, adults, children; back-office invitations, answers and CSV export ✅ |
-| 4 | Multi-wedding foundation | `weddings` table, `wedding_id` on every table, wedding-scoped data access and row-level security, host → wedding resolution in `proxy.ts`, configuration and enabled modules read from the database (cached per wedding), `wedding.config.ts` import, back-office accounts as platform accounts with memberships per wedding, isolation tests with two weddings |
+| 4 | Multi-wedding foundation | `weddings` table, `wedding_id` on every table with row-level security (`withWedding`), host → wedding in `proxy.ts` (signed for what follows), configuration and enabled modules read from the database (cached per wedding), wedding folders imported by `pnpm wedding:import`, accounts as platform accounts with memberships per wedding, isolation tests with two weddings ✅ |
 | 5 | Components and themes | `@noces/ui` (button, field, card, section, heading, badge, menu, dialog… with variants), theme tokens (colours, fonts, radii, spacing) with contrast checks, 3–4 complete presets, catalogue page with accessibility tests, existing guest and back-office pages rebuilt on the library |
 | 6 | Editor | Guest pages as blocks (block = component + settings schema + generated edit form), every setting and content in the back-office (celebrations, access levels, texts per language, FAQ, story…), picture uploads with variants and object storage (EU, local driver for development and self-hosting), draft and publish, preview |
 | 7 | Platform | Sign-up and sign-in (account e-mails), onboarding wizard, co-organisers, super-admin, data lifecycle (deletion after the wedding, export), backups, platform legal pages (terms, privacy, data processing agreement) |
