@@ -1,24 +1,25 @@
 # Noces guide
 
-For the person who sets up a wedding with Noces: one of the couple, a friend who codes, or a developer. It describes what works **today (v0.4.0)**; the roadmap is in [PLAN.md](PLAN.md).
+For the person who sets up a wedding with Noces: one of the couple, a friend who codes, or a developer. It describes what works **today (v0.5.0)**; the roadmap is in [PLAN.md](PLAN.md).
 
 | Available now | Coming |
 |---|---|
 | One platform for many weddings, each at its own address, isolated from the others | Weddings set up in the browser, sign-up, payment (phases 6–8) |
 | Access by collective codes or personal links, access levels, sessions | |
-| Invitations per household, RSVP per celebration, answers and CSV export | Reusable components, themes and pages made of blocks (phases 5–6) |
+| Invitations per household, RSVP per celebration, answers and CSV export | Pages made of blocks, everything edited in the back-office (phase 6) |
 | Guest site in fr, de and en with translated addresses | Caterer menu (9), gift funds and lodging (10), guest photos (11), animated invitation (12) |
 | Home, programme and calendar files, practical info, contacts, FAQ, gallery, story | Self-hosting guide (phase 13) |
 | Private pictures, shown only to the guests allowed to see them | |
 | Back-office: accounts, collective codes, invitations, answers, journal | |
-| Legal notice and privacy pages, colours checked for contrast | |
+| Legal notice and privacy pages | |
+| Four ready-made themes (colours, fonts, shapes, spacing), each change checked for readability; the "Appearance" page of the back-office | |
 
 ## 1. Try the demo
 
 The repository contains two fictitious weddings on the same platform (`apps/demo/weddings/`):
 
 - **Camille & Sacha** (`camille-sacha`): three celebrations (civil ceremony, ceremony, reception; the last two ask for an answer), two access levels, French, German and English, every page of the content module.
-- **Noa & Eli** (`noa-eli`): one party, English and French, its own colours. It shows that weddings never see each other.
+- **Noa & Eli** (`noa-eli`): one party, English and French, the "garden" theme with an accent of its own. It shows that weddings never see each other.
 
 Requirements: Node.js 22.12+ (24 recommended), pnpm 12, Docker.
 
@@ -102,7 +103,7 @@ export default defineWeddingFile({
       { id: "party-only", label: { fr: "La fête", en: "The party" }, celebrations: ["party"] },
     ],
     rsvp: { deadline: "2029-03-31", maxGuests: 12 },  // last day to answer; most people per invitation
-    theme: { colors: { primary: "#2d3b2f", accent: "#d8b26e" } },        // optional
+    theme: { preset: "garden", colors: { accent: "#d8b26e" } },          // optional: see "Theme" below
     legal: {
       publisher: "Alex D. et Jo M.",
       contactEmail: "contact@example.com",
@@ -119,7 +120,13 @@ export default defineWeddingFile({
 - **Texts in every language.** Each text is an object with one entry per language of `locales.supported`; a missing or extra language is refused.
 - **Venue.** Until `confirmed: true`, guests see only the city: no address, no map, no address in the calendar file.
 - **Access levels.** Each collective code gives one level; a level reveals only its celebrations. What a guest may not see is never sent to the browser.
-- **Colours.** Override any of `primary`, `onPrimary`, `background`, `surface`, `text`, `muted`, `accent`, `accentInk`, `border`. A combination that is too hard to read (WCAG AA) is refused at start-up with the pair and its contrast.
+- **Theme.** Start from a ready-made theme, `preset`: `classic` (navy and gold, the default), `garden` (green and wheat), `riviera` (sea blue and terracotta) or `minimal` (black and white, square). Then change what you like:
+  - `colors`: any of `primary`, `onPrimary`, `background`, `surface`, `text`, `muted`, `accent`, `accentInk`, `border`;
+  - `fonts`: `display` (titles) and `body` (text), among `classic-serif`, `elegant-serif`, `didone`, `humanist`, `modern-sans`, `rounded`; fonts already on phones and computers, so nothing is downloaded from a font service;
+  - `shape`: `pill`, `soft` or `square` (corners of cards, buttons and fields);
+  - `spacing`: `airy` or `compact`.
+
+  A combination that is too hard to read (WCAG AA) is refused by the import with the pair and its contrast. The back-office page "Appearance" (`/admin/design`) shows your theme, its contrasts, the four ready-made themes side by side and every element of the site in your theme.
 
 ## 5. Content (`content/`)
 

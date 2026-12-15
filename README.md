@@ -2,7 +2,7 @@
 
 An open-source platform for **private wedding websites**: each couple sets up their site in the browser, behind an access code, in several languages, with a back-office to manage guests. The same code runs the hosted service and can be self-hosted.
 
-> Status: early development (phase 4 of 13: one platform for many weddings, on top of core, content, guests and RSVP). Weddings are still written as files; the editor and sign-up come in phases 6 and 7 (see [docs/PLAN.md](docs/PLAN.md)). Not ready for a real wedding yet.
+> Status: early development (phase 5 of 13: one platform for many weddings, reusable components and four themes, on top of core, content, guests and RSVP). Weddings are still written as files; the editor and sign-up come in phases 6 and 7 (see [docs/PLAN.md](docs/PLAN.md)). Not ready for a real wedding yet.
 
 ## What it does (target)
 
@@ -21,6 +21,7 @@ One platform serves many weddings, each at its own address (`<slug>.<root domain
 packages/core     weddings and their addresses, configuration, access, guest-site layout, back-office shell (@noces/core)
 packages/content  home, programme and calendar files, practical info, contacts, FAQ, gallery, story (@noces/content)
 packages/guests   invitations per household, personal links, RSVP (@noces/guests)
+packages/ui       components and themes, on design tokens, checked for accessibility (@noces/ui)
 apps/demo         the app, and two fictitious weddings ("Camille & Sacha", "Noa & Eli") for development and tests
 ```
 
