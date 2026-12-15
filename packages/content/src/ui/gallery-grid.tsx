@@ -1,5 +1,6 @@
 "use client";
 
+import { Button, Dialog } from "@noces/ui";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Picture } from "../images/picture";
@@ -8,36 +9,31 @@ import type { PrivateImageData } from "../images/types";
 export type GalleryItem = { file: string; alt: string; position?: string; image: PrivateImageData };
 
 /**
- * Photos in a grid; each opens a viewer (native modal <dialog>: focus kept inside, Escape closes,
+ * Photos in a grid; each opens a viewer (the modal `Dialog`: focus kept inside, Escape closes,
  * focus back on the photo). Arrow keys and buttons move between photos. The list comes from the
  * server, already filtered for the session.
  */
 export function GalleryGrid({ items }: { items: GalleryItem[] }) {
   const t = useTranslations("content.gallery");
-  const dialog = useRef<HTMLDialogElement>(null);
   const triggers = useRef<(HTMLButtonElement | null)[]>([]);
   const [index, setIndex] = useState<number | null>(null);
   const total = items.length;
 
-  const open = (i: number) => {
-    setIndex(i);
-    dialog.current?.showModal();
-  };
+  const open = (i: number) => setIndex(i);
   const move = useCallback((step: number) => setIndex((i) => (i === null ? i : (i + step + total) % total)), [total]);
 
+  const shown = index !== null;
   useEffect(() => {
-    const element = dialog.current;
-    if (!element) return;
+    if (!shown) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "ArrowRight") move(1);
       if (event.key === "ArrowLeft") move(-1);
     };
-    element.addEventListener("keydown", onKey);
-    return () => element.removeEventListener("keydown", onKey);
-  }, [move]);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [move, shown]);
 
   const current = index === null ? null : items[index];
-  const button = "inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-on-primary/40 px-4 text-sm font-semibold text-on-primary hover:bg-on-primary/10";
 
   return (
     <>
@@ -51,7 +47,7 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
               type="button"
               onClick={() => open(i)}
               aria-label={t("open", { number: i + 1, total })}
-              className="block w-full overflow-hidden rounded-xl"
+              className="block w-full overflow-hidden rounded-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink"
             >
               <Picture
                 image={item.image}
@@ -66,14 +62,15 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
         ))}
       </ul>
 
-      <dialog
-        ref={dialog}
-        aria-label={index === null ? undefined : t("dialog", { number: index + 1, total })}
+      <Dialog
+        open={shown}
+        tone="primary"
+        size="full"
+        label={index === null ? undefined : t("dialog", { number: index + 1, total })}
         onClose={() => {
           if (index !== null) triggers.current[index]?.focus();
           setIndex(null);
         }}
-        className="m-auto h-dvh max-h-none w-screen max-w-none bg-primary p-0 text-on-primary backdrop:bg-primary"
       >
         {current && index !== null ? (
           <div className="flex h-full flex-col">
@@ -82,9 +79,9 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
                 {t("dialog", { number: index + 1, total })}
               </p>
               <form method="dialog">
-                <button type="submit" className={button} autoFocus>
+                <Button type="submit" variant="framed" size="sm" autoFocus>
                   {t("close")}
-                </button>
+                </Button>
               </form>
             </div>
             <div className="flex min-h-0 flex-1 items-center justify-center px-3">
@@ -92,17 +89,17 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
             </div>
             {total > 1 ? (
               <div className="flex justify-center gap-3 p-3">
-                <button type="button" onClick={() => move(-1)} className={button}>
+                <Button type="button" variant="framed" size="sm" onClick={() => move(-1)}>
                   {t("previous")}
-                </button>
-                <button type="button" onClick={() => move(1)} className={button}>
+                </Button>
+                <Button type="button" variant="framed" size="sm" onClick={() => move(1)}>
                   {t("next")}
-                </button>
+                </Button>
               </div>
             ) : null}
           </div>
         ) : null}
-      </dialog>
+      </Dialog>
     </>
   );
 }

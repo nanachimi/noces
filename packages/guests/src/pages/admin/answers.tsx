@@ -1,5 +1,5 @@
 import { adminMetadata, getAdminI18n } from "@noces/core/admin/server";
-import { PageTitle, Panel } from "@noces/core/admin/ui";
+import { buttonClass, Card, EmptyState, PageTitle } from "@noces/ui";
 import { weddingDb } from "@noces/core/server";
 import { formatLongDate } from "@noces/core/format";
 import { tallies } from "../../invitations/report";
@@ -8,8 +8,7 @@ import { askedCelebrations, guestsSite, levelShows } from "../../server";
 
 export const generateMetadata = () => adminMetadata("answers.title");
 
-const secondary =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-text/30 bg-surface px-5 text-xs font-semibold tracking-[0.2em] uppercase text-text hover:border-text";
+const secondary = buttonClass({ variant: "secondary", size: "sm", caps: true });
 
 /** For each celebration that asks for an answer: who comes, who does not, how many have not answered. */
 export default async function AnswersPage() {
@@ -37,12 +36,12 @@ export default async function AnswersPage() {
           ) : null
         }
       />
-      {celebrations.length === 0 ? <p className="rounded-2xl border border-dashed border-border p-8 text-center text-muted">{t("answers.none")}</p> : null}
+      {celebrations.length === 0 ? <EmptyState>{t("answers.none")}</EmptyState> : null}
       <div className="flex flex-col gap-6">
         {celebrations.map((celebration, i) => {
           const tally = counts[i]!;
           return (
-            <Panel key={celebration.id} title={`${pick(celebration.title)} · ${formatLongDate(celebration.date, locale)}`}>
+            <Card key={celebration.id} title={`${pick(celebration.title)} · ${formatLongDate(celebration.date, locale)}`}>
               <div className="grid gap-6 md:grid-cols-3" data-testid={`answers-${celebration.id}`}>
                 <section>
                   <h3 className="font-semibold">{t("answers.coming")}</h3>
@@ -90,7 +89,7 @@ export default async function AnswersPage() {
                   <p className="text-sm text-muted">{t("answers.waitingHint")}</p>
                 </section>
               </div>
-            </Panel>
+            </Card>
           );
         })}
       </div>

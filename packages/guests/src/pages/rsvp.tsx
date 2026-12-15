@@ -3,7 +3,7 @@ import { formatDate, formatLongDate } from "@noces/core/format";
 import { INTL_LOCALE, isUiLocale, localePath } from "@noces/core/i18n";
 import { requireAccess, requireLocale, weddingDb } from "@noces/core/server";
 import type { Metadata } from "next";
-import Link from "next/link";
+import { ButtonLink, Card, containerClass, Heading, Notice, Text } from "@noces/ui";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 import { type ReactNode, Suspense } from "react";
@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Pick<Props, "params">): Promi
   return { title: t("metaTitle"), robots: { index: false, follow: false } };
 }
 
-const container = "mx-auto w-full max-w-3xl px-4";
+const container = (className: string) => containerClass("narrow", className);
 
 /**
  * The answer page /<locale>/rsvp: for a personal link, who comes to each celebration of its level
@@ -41,8 +41,8 @@ export default function RsvpPage({ params, searchParams }: Props) {
 function Header({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <header className="border-b border-border bg-surface">
-      <div className={`${container} flex flex-col gap-4 py-12 sm:py-16`}>
-        <h1 className="font-display text-4xl text-text sm:text-5xl">{title}</h1>
+      <div className={container("flex flex-col gap-4 py-12 sm:py-16")}>
+        <Heading level={1}>{title}</Heading>
         {children}
       </div>
     </header>
@@ -62,9 +62,9 @@ async function Rsvp({ params, searchParams }: Props) {
   if (!household || !deadline) {
     return (
       <Header title={t("title")}>
-        <p className="max-w-[65ch] text-lg text-muted" data-testid="rsvp-unavailable">
+        <Text tone="muted" size="lead" className="max-w-[65ch]" data-testid="rsvp-unavailable">
           {access.kind === "personal" ? t("nothingToAnswer") : t("personalOnly")}
-        </p>
+        </Text>
       </Header>
     );
   }
@@ -95,26 +95,28 @@ async function Rsvp({ params, searchParams }: Props) {
   return (
     <>
       <Header title={t("title")}>
-        <p className="max-w-[65ch] text-lg text-muted">{t("intro")}</p>
+        <Text tone="muted" size="lead" className="max-w-[65ch]">
+          {t("intro")}
+        </Text>
         <p className="max-w-[65ch] font-semibold text-text" data-testid="rsvp-deadline">
           {closed ? t("closed", { date: deadlineText }) : t("deadline", { date: deadlineText })}
         </p>
       </Header>
-      <div className={`${container} flex flex-col gap-8 py-10`}>
+      <div className={container("flex flex-col gap-8 py-10")}>
         {saved && answeredAt ? (
-          <p role="status" className="rounded-2xl border-2 border-accent bg-surface p-5 text-lg font-semibold text-text" data-testid="rsvp-saved">
+          <Notice tone="success" className="p-5 text-lg" data-testid="rsvp-saved">
             {t("saved")}
-          </p>
+          </Notice>
         ) : null}
 
         {answeredAt && !editing ? (
           <section className="flex flex-col gap-5" data-testid="rsvp-summary">
-            <h2 className="font-display text-3xl text-text">{t("summaryTitle")}</h2>
+            <Heading>{t("summaryTitle")}</Heading>
             <ul className="flex flex-col gap-4">
               {celebrations.map((c) => {
                 const coming = people.filter((p) => p.attending[c.id] === true);
                 return (
-                  <li key={c.id} className="rounded-2xl border border-border bg-surface p-5">
+                  <Card as="li" key={c.id}>
                     <p className="font-semibold text-text">{t("attendLegend", { celebration: title(c), date: formatLongDate(c.date, locale) })}</p>
                     <p className="mt-1 text-muted">
                       {coming.length > 0
@@ -123,7 +125,7 @@ async function Rsvp({ params, searchParams }: Props) {
                           )
                         : t("nobody")}
                     </p>
-                  </li>
+                  </Card>
                 );
               })}
             </ul>
@@ -133,12 +135,9 @@ async function Rsvp({ params, searchParams }: Props) {
             </p>
             {closed ? null : (
               <div>
-                <Link
-                  href={localePath(locale, "/rsvp?edit=1")}
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-primary px-5 text-sm font-semibold text-text transition-colors hover:bg-primary hover:text-on-primary motion-reduce:transition-none"
-                >
+                <ButtonLink href={localePath(locale, "/rsvp?edit=1")} variant="outline" size="sm">
                   {t("edit")}
-                </Link>
+                </ButtonLink>
               </div>
             )}
           </section>

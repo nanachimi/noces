@@ -1,3 +1,4 @@
+import { buttonClass } from "@noces/ui";
 import { getTranslations } from "next-intl/server";
 import { mapUrls } from "../celebration";
 
@@ -21,7 +22,7 @@ export async function MapLinks({ query, place, locale }: { query: string; place:
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`${t("maps.openIn", { place, app: link.app })} ${t("blocks.newTab")}`}
-            className="inline-flex min-h-11 items-center rounded-full border border-border bg-surface px-4 text-sm font-semibold text-text hover:border-primary"
+            className={buttonClass({ variant: "secondary", size: "sm" })}
           >
             {link.app}
           </a>

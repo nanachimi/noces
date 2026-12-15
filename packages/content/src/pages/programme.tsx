@@ -1,3 +1,4 @@
+import { buttonClass, cardClass, containerClass, Eyebrow, Heading } from "@noces/ui";
 import type { Celebration } from "@noces/core/config";
 import { formatHour, formatLongDate } from "@noces/core/format";
 import { requireAccess } from "@noces/core/server";
@@ -7,7 +8,6 @@ import { shownVenue } from "../celebration";
 import type { ProgrammeEntry } from "../config";
 import { currentContent } from "../content";
 import { tr } from "../text";
-import { ui } from "../ui/classes";
 import { MapLinks } from "../ui/map-links";
 import { PageHeader } from "../ui/page-header";
 import { type PageProps, pageLocale, pageMetadata } from "./common";
@@ -36,7 +36,7 @@ async function Celebrations({ locale }: { locale: string }) {
   const access = await requireAccess(locale);
   const entries = (await currentContent()).programme?.celebrations ?? {};
   return (
-    <div className={`${ui.container} flex flex-col gap-10 py-12 sm:py-16`}>
+    <div className={containerClass("default", "flex flex-col gap-10 py-12 sm:py-16")}>
       {access.celebrations.map((celebration) => (
         <CelebrationSection key={celebration.id} celebration={celebration} entry={entries[celebration.id]} locale={locale} />
       ))}
@@ -50,26 +50,26 @@ async function CelebrationSection({ celebration: c, entry, locale }: { celebrati
   const title = tr(c.title, locale);
   const place = venue.confirmed ? (venue.name ?? venue.address) : venue.city;
   return (
-    <article id={c.id} aria-labelledby={`${c.id}-title`} data-testid={`celebration-${c.id}`} className={`${ui.card} scroll-mt-24 overflow-hidden`}>
+    <article id={c.id} aria-labelledby={`${c.id}-title`} data-testid={`celebration-${c.id}`} className={cardClass({ padding: "none" }, "scroll-mt-24 overflow-hidden")}>
       <div className="grid gap-8 p-6 sm:p-10 md:grid-cols-[minmax(0,1fr)_minmax(0,18rem)]">
         <div className="flex flex-col gap-5">
           <div className="flex flex-col gap-2">
-            <p className={`${ui.eyebrow} first-letter:uppercase`}>
+            <Eyebrow className="first-letter:uppercase">
               <time dateTime={c.date}>{formatLongDate(c.date, locale)}</time>
-            </p>
-            <h2 id={`${c.id}-title`} className={ui.h2}>
+            </Eyebrow>
+            <Heading id={`${c.id}-title`}>
               {title}
-            </h2>
+            </Heading>
             <p data-testid="celebration-time" className="font-display text-xl text-text">
               {c.time ? <time dateTime={`${c.date}T${c.time}`}>{t("celebration.startsAt", { time: formatHour(c.time, locale) })}</time> : t("celebration.timeToConfirm")}
             </p>
           </div>
-          {entry?.description ? <p className={`${ui.prose} text-lg text-muted`}>{tr(entry.description, locale)}</p> : null}
+          {entry?.description ? <p className="max-w-[65ch] text-lg text-muted">{tr(entry.description, locale)}</p> : null}
           {entry && entry.steps.length > 0 ? (
             <section aria-labelledby={`${c.id}-steps`} className="flex flex-col gap-3">
-              <h3 id={`${c.id}-steps`} className={ui.h3}>
+              <Heading level={3} id={`${c.id}-steps`}>
                 {t("programme.stepsTitle")}
-              </h3>
+              </Heading>
               <ol className="flex flex-col border-l border-border" data-testid="celebration-steps">
                 {entry.steps.map((step, i) => (
                   <li key={i} className="relative flex flex-col gap-1 py-2 pl-6">
@@ -90,17 +90,17 @@ async function CelebrationSection({ celebration: c, entry, locale }: { celebrati
           ) : null}
           {entry?.dressCode ? (
             <section aria-labelledby={`${c.id}-dress`} className="flex flex-col gap-2">
-              <h3 id={`${c.id}-dress`} className={ui.h3}>
+              <Heading level={3} id={`${c.id}-dress`}>
                 {t("programme.dressCode")}
-              </h3>
-              <p className={`${ui.prose} text-muted`}>{tr(entry.dressCode, locale)}</p>
+              </Heading>
+              <p className="max-w-[65ch] text-muted">{tr(entry.dressCode, locale)}</p>
             </section>
           ) : null}
         </div>
 
         <aside className="flex flex-col gap-6 md:border-l md:border-border md:pl-8">
           <div data-testid="celebration-venue" className="flex flex-col gap-2">
-            <p className={ui.eyebrow}>{t("celebration.venueLabel")}</p>
+            <Eyebrow>{t("celebration.venueLabel")}</Eyebrow>
             {venue.confirmed ? (
               <>
                 {venue.name ? <p className="font-semibold text-text">{venue.name}</p> : null}
@@ -122,7 +122,7 @@ async function CelebrationSection({ celebration: c, entry, locale }: { celebrati
             )}
           </div>
           <div className="flex flex-col items-start gap-2" data-testid="celebration-calendar">
-            <a href={`/api/calendar/${c.id}?locale=${locale}`} download className={ui.primaryButton}>
+            <a href={`/api/calendar/${c.id}?locale=${locale}`} download className={buttonClass()}>
               {t("programme.addToCalendar")}
               <span className="sr-only"> · {title}</span>
             </a>

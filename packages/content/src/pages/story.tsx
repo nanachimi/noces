@@ -1,9 +1,9 @@
+import { containerClass } from "@noces/ui";
 import { requireAccess } from "@noces/core/server";
 import { notFound } from "next/navigation";
 import { currentContent } from "../content";
 import { tr } from "../text";
 import { Blocks } from "../ui/blocks";
-import { ui } from "../ui/classes";
 import { PageHeader } from "../ui/page-header";
 import { type PageProps, pageLocale, pageMetadata } from "./common";
 
@@ -30,7 +30,7 @@ async function Story({ locale }: { locale: string }) {
   await requireAccess(locale);
   const story = (await currentContent()).story!;
   return (
-    <article className={`${ui.container} max-w-3xl py-12 text-lg text-text sm:py-16`} data-testid="story">
+    <article className={containerClass("default", "max-w-3xl py-12 text-lg text-text sm:py-16")} data-testid="story">
       <Blocks blocks={story.blocks} locale={locale} />
     </article>
   );

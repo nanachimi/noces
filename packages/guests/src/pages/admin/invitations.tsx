@@ -1,5 +1,5 @@
 import { adminMetadata, getAdminI18n } from "@noces/core/admin/server";
-import { Badge, ButtonLink, field, Notice, PageTitle, secondaryButton, Stat } from "@noces/core/admin/ui";
+import { Badge, Button, ButtonLink, EmptyState, Input, Notice, PageTitle, Stat, Table, TBody, Td, Th, THead } from "@noces/ui";
 import { weddingDb } from "@noces/core/server";
 import Link from "next/link";
 import { invitedCount, matchesQuery, STAGES, type Stage, stageOf } from "../../invitations/report";
@@ -41,8 +41,8 @@ export default async function InvitationsPage({ searchParams }: Props) {
 
   return (
     <>
-      <PageTitle title={t("invitations.title")} intro={t("invitations.intro")} action={<ButtonLink href="/admin/invitations/new">{t("invitations.new")}</ButtonLink>} />
-      {query.notice === "deleted" ? <Notice>{t("invitations.notice.deleted")}</Notice> : null}
+      <PageTitle title={t("invitations.title")} intro={t("invitations.intro")} action={<ButtonLink href="/admin/invitations/new" caps>{t("invitations.new")}</ButtonLink>} />
+      {query.notice === "deleted" ? <Notice className="mb-6">{t("invitations.notice.deleted")}</Notice> : null}
 
       <div className="mb-6 grid gap-4 sm:grid-cols-3" data-testid="invitations-stats">
         <Stat label={t("invitations.stat.households")} value={rows.length} />
@@ -51,7 +51,7 @@ export default async function InvitationsPage({ searchParams }: Props) {
       </div>
 
       {rows.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-border p-8 text-center text-muted">{t("invitations.empty")}</p>
+        <EmptyState>{t("invitations.empty")}</EmptyState>
       ) : (
         <>
           <div className="mb-4 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
@@ -62,7 +62,7 @@ export default async function InvitationsPage({ searchParams }: Props) {
                     <Link
                       href={href(filter.key)}
                       aria-current={filter.key === stage ? "page" : undefined}
-                      className="inline-flex min-h-11 items-center rounded-full border border-border px-4 text-sm aria-[current=page]:border-text aria-[current=page]:bg-primary aria-[current=page]:text-on-primary"
+                      className="inline-flex min-h-11 items-center rounded-control border border-border px-4 text-sm aria-[current=page]:border-text aria-[current=page]:bg-primary aria-[current=page]:text-on-primary"
                     >
                       {t(filter.label, { n: filter.n })}
                     </Link>
@@ -75,27 +75,26 @@ export default async function InvitationsPage({ searchParams }: Props) {
               <label className="sr-only" htmlFor="invitations-q">
                 {t("invitations.search")}
               </label>
-              <input id="invitations-q" name="q" type="search" defaultValue={q} placeholder={t("invitations.search")} className={`${field} min-h-11 text-base`} />
-              <button type="submit" className={secondaryButton}>
+              <Input id="invitations-q" name="q" type="search" defaultValue={q} placeholder={t("invitations.search")} className="min-h-11 text-base" />
+              <Button type="submit" variant="secondary" size="sm" caps>
                 {t("invitations.searchButton")}
-              </button>
+              </Button>
             </form>
           </div>
 
           {shown.length === 0 ? (
-            <p className="rounded-2xl border border-dashed border-border p-8 text-center text-muted">{t("invitations.noMatch")}</p>
+            <EmptyState>{t("invitations.noMatch")}</EmptyState>
           ) : (
-            <div className="overflow-x-auto rounded-2xl border border-border bg-surface">
-              <table className="w-full text-left" data-testid="invitations-table">
-                <thead className="border-b border-border text-sm tracking-[0.1em] uppercase text-muted">
+            <Table data-testid="invitations-table">
+                <THead>
                   <tr>
-                    <th className="p-4 font-semibold">{t("invitations.col.name")}</th>
-                    <th className="p-4 font-semibold">{t("invitations.col.people")}</th>
-                    <th className="p-4 font-semibold">{t("invitations.col.level")}</th>
-                    <th className="p-4 font-semibold">{t("invitations.col.stage")}</th>
+                    <Th>{t("invitations.col.name")}</Th>
+                    <Th>{t("invitations.col.people")}</Th>
+                    <Th>{t("invitations.col.level")}</Th>
+                    <Th>{t("invitations.col.stage")}</Th>
                   </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
+                </THead>
+                <TBody>
                   {shown.map((row) => {
                     const named = row.people.map((p) => `${p.firstName} ${p.lastName}`.trim());
                     const s = stageOf(row);
@@ -104,26 +103,25 @@ export default async function InvitationsPage({ searchParams }: Props) {
                     const unnamed = row.household.answeredAt ? 0 : row.household.adults + row.household.children - row.people.length;
                     return (
                       <tr key={row.household.id} data-testid="invitation-row">
-                        <td className="p-4">
+                        <Td>
                           <Link href={`/admin/invitations/${row.household.id}`} className="font-semibold underline underline-offset-4">
                             {row.household.name}
                           </Link>
                           {named.length > 0 ? <p className="mt-1 text-sm text-muted">{named.join(", ")}</p> : null}
-                        </td>
-                        <td className="p-4 text-sm">
+                        </Td>
+                        <Td className="text-sm">
                           {t("invitations.people", { adults, children })}
                           {unnamed > 0 ? <span className="block text-muted">{t("invitations.unnamed", { n: unnamed })}</span> : null}
-                        </td>
-                        <td className="p-4">{levelLabel(row.household.level)}</td>
-                        <td className="p-4">
+                        </Td>
+                        <Td>{levelLabel(row.household.level)}</Td>
+                        <Td>
                           <Badge tone={s === "answered" ? "good" : s === "toSend" ? "muted" : "neutral"}>{t(`invitations.stage.${s}`)}</Badge>
-                        </td>
+                        </Td>
                       </tr>
                     );
                   })}
-                </tbody>
-              </table>
-            </div>
+                </TBody>
+              </Table>
           )}
         </>
       )}

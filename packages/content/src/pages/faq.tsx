@@ -1,10 +1,10 @@
+import { containerClass, Heading } from "@noces/ui";
 import { requireAccess } from "@noces/core/server";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { currentContent } from "../content";
 import { tr } from "../text";
 import { Blocks } from "../ui/blocks";
-import { ui } from "../ui/classes";
 import { PageHeader } from "../ui/page-header";
 import { visibleFaq } from "../visibility";
 import { type PageProps, pageLocale, pageMetadata } from "./common";
@@ -35,13 +35,13 @@ async function Faq({ locale }: { locale: string }) {
   const t = await getTranslations({ locale, namespace: "content.faq" });
 
   return (
-    <div className={`${ui.container} flex max-w-3xl flex-col gap-12 py-12 sm:py-16`}>
+    <div className={containerClass("default", "flex max-w-3xl flex-col gap-12 py-12 sm:py-16")}>
       {sections.length > 1 ? (
         <nav aria-label={t("toc")}>
           <ul className="flex flex-wrap gap-2" data-testid="faq-toc">
             {sections.map((section) => (
               <li key={section.id}>
-                <a href={`#${section.id}`} className="inline-flex min-h-11 items-center rounded-full border border-border bg-surface px-4 text-text hover:border-primary">
+                <a href={`#${section.id}`} className="inline-flex min-h-11 items-center rounded-control border border-border bg-surface px-4 text-text hover:border-primary">
                   {tr(section.title, locale)}
                 </a>
               </li>
@@ -52,12 +52,12 @@ async function Faq({ locale }: { locale: string }) {
 
       {sections.map((section) => (
         <section key={section.id} id={section.id} aria-labelledby={`${section.id}-title`} className="flex scroll-mt-24 flex-col gap-4" data-testid={`faq-${section.id}`}>
-          <h2 id={`${section.id}-title`} className={ui.h2}>
+          <Heading id={`${section.id}-title`}>
             {tr(section.title, locale)}
-          </h2>
+          </Heading>
           <div className="flex flex-col gap-3">
             {section.items.map((item) => (
-              <details key={item.id} id={`faq-${item.id}`} open={item.open} className="group scroll-mt-24 rounded-xl border border-border bg-surface open:border-accent">
+              <details key={item.id} id={`faq-${item.id}`} open={item.open} className="group scroll-mt-24 rounded-card border border-border bg-surface open:border-accent">
                 <summary className="flex min-h-14 cursor-pointer list-none items-center gap-4 px-5 py-3 text-lg text-text [&::-webkit-details-marker]:hidden">
                   <span aria-hidden="true" className="w-7 shrink-0 font-display text-accent-ink tabular-nums">
                     {item.number}

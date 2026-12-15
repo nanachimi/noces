@@ -1,3 +1,4 @@
+import { ButtonLink, cardClass, containerClass, Eyebrow, Heading, headingClass } from "@noces/ui";
 import { formatDateList, formatHour, formatLongDate } from "@noces/core/format";
 import { localePath } from "@noces/core/i18n";
 import { currentSite, requireAccess } from "@noces/core/server";
@@ -8,7 +9,6 @@ import { currentContent } from "../content";
 import { PrivateImage } from "../images/private-image";
 import { CONTENT_PAGES } from "../module";
 import { tr } from "../text";
-import { ui } from "../ui/classes";
 import { type ContentPage, visiblePages } from "../visibility";
 import { type PageProps, pageLocale } from "./common";
 
@@ -39,7 +39,7 @@ async function Home({ locale }: { locale: string }) {
   return (
     <>
       <section className="bg-primary text-on-primary">
-        <div className={`${ui.container} flex flex-col items-center gap-5 py-20 text-center sm:py-28`}>
+        <div className={containerClass("default", "flex flex-col items-center gap-5 py-20 text-center sm:py-28")}>
           <p className="text-xs font-semibold tracking-[0.3em] uppercase">{t("home.eyebrow")}</p>
           <h1 className="font-display text-5xl sm:text-7xl">{await couple()}</h1>
           <div aria-hidden="true" className="h-px w-24 bg-accent" />
@@ -57,28 +57,28 @@ async function Home({ locale }: { locale: string }) {
       </section>
 
       {content.home.cover ? (
-        <div className={`${ui.container} -mt-px pt-10`}>
+        <div className={containerClass("default", "-mt-px pt-10")}>
           <PrivateImage
             file={content.home.cover.file}
             alt={tr(content.home.cover.alt, locale)}
             position={content.home.cover.position}
             sizes="(min-width: 1024px) 992px, 100vw"
             priority
-            imgClassName="aspect-[16/9] w-full rounded-2xl object-cover"
+            imgClassName="aspect-[16/9] w-full rounded-card object-cover"
           />
         </div>
       ) : null}
 
       {access.celebrations.length > 0 ? (
-        <section aria-labelledby="celebrations-title" className={`${ui.container} flex flex-col gap-6 py-14`}>
-          <h2 id="celebrations-title" className={ui.h2}>
+        <section aria-labelledby="celebrations-title" className={containerClass("default", "flex flex-col gap-6 py-14")}>
+          <Heading id="celebrations-title">
             {t("home.celebrationsTitle")}
-          </h2>
+          </Heading>
           <ul data-testid="celebrations" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {access.celebrations.map((c) => (
-              <li key={c.id} className={`${ui.card} flex flex-col gap-2 p-6`}>
-                <p className={`${ui.eyebrow} first-letter:uppercase`}>{formatLongDate(c.date, locale)}</p>
-                <h3 className={ui.h3}>{tr(c.title, locale)}</h3>
+              <li key={c.id} className={cardClass({ padding: "none" }, "flex flex-col gap-2 p-6")}>
+                <Eyebrow className="first-letter:uppercase">{formatLongDate(c.date, locale)}</Eyebrow>
+                <Heading level={3}>{tr(c.title, locale)}</Heading>
                 <p className="text-muted">
                   {c.time ? t("celebration.startsAt", { time: formatHour(c.time, locale) }) : t("celebration.timeToConfirm")} · {c.venue.city}
                 </p>
@@ -87,9 +87,9 @@ async function Home({ locale }: { locale: string }) {
           </ul>
           {pages.programme ? (
             <p>
-              <Link href={localePath(locale, CONTENT_PAGES.programme.path)} className={ui.primaryButton}>
+              <ButtonLink href={localePath(locale, CONTENT_PAGES.programme.path)}>
                 {t("home.seeProgramme")}
-              </Link>
+              </ButtonLink>
             </p>
           ) : null}
         </section>
@@ -97,18 +97,18 @@ async function Home({ locale }: { locale: string }) {
 
       {explore.length > 0 ? (
         <section aria-labelledby="explore-title" className="border-t border-border bg-surface">
-          <div className={`${ui.container} flex flex-col gap-6 py-14`}>
-            <h2 id="explore-title" className={ui.h2}>
+          <div className={containerClass("default", "flex flex-col gap-6 py-14")}>
+            <Heading id="explore-title">
               {t("home.exploreTitle")}
-            </h2>
+            </Heading>
             <ul className="grid gap-4 sm:grid-cols-2">
               {explore.map((page) => (
                 <li key={page}>
                   <Link
                     href={localePath(locale, CONTENT_PAGES[page].path)}
-                    className="flex h-full flex-col gap-1 rounded-2xl border border-border bg-background p-6 transition-colors hover:border-primary motion-reduce:transition-none"
+                    className="flex h-full flex-col gap-1 rounded-card border border-border bg-background p-6 transition-colors hover:border-primary motion-reduce:transition-none"
                   >
-                    <span className={ui.h3}>{label(page)}</span>
+                    <span className={headingClass("subsection")}>{label(page)}</span>
                     <span className="text-muted">{t(`home.pages.${page}`)}</span>
                   </Link>
                 </li>

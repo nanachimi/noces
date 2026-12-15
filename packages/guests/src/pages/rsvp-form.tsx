@@ -1,5 +1,6 @@
 "use client";
 
+import { Button, cardClass, Choice, ChoiceGroup, Field, Heading, Input, Text } from "@noces/ui";
 import { useTranslations } from "next-intl";
 import { type FormEvent, startTransition, useActionState, useEffect, useId, useRef, useState } from "react";
 import { RSVP_LIMITS } from "../rsvp/model";
@@ -9,10 +10,6 @@ export type RsvpFormRow = { id: string; firstName: string; lastName: string; isC
 type Row = RsvpFormRow & { key: string };
 export type RsvpFormCelebration = { id: string; title: string; legend: string };
 
-const field =
-  "min-h-12 w-full rounded-lg border border-text/25 bg-surface px-4 py-2 text-lg text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink aria-[invalid=true]:border-accent-ink aria-[invalid=true]:border-2";
-const choice =
-  "flex min-h-12 min-w-24 cursor-pointer items-center justify-center gap-2 rounded-full border border-text/30 bg-surface px-5 text-base text-text has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-on-primary has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent-ink";
 
 let next = 0;
 const withKey = (row: RsvpFormRow): Row => ({ ...row, key: `row-${next++}` });
@@ -79,55 +76,51 @@ export function RsvpForm({
     const child = row.isChild;
     const label = who(row, index);
     return (
-      <fieldset key={row.key} className="flex flex-col gap-5 rounded-2xl border border-border bg-surface p-5 sm:p-6" data-testid="rsvp-person">
+      <fieldset key={row.key} className={cardClass({}, "flex flex-col gap-5")} data-testid="rsvp-person">
         <legend className="px-2 font-display text-2xl text-text">{label}</legend>
         <input type="hidden" name={`p.${index}.id`} value={row.id} />
         {child ? <input type="hidden" name={`p.${index}.child`} value="1" /> : null}
         <div className="grid gap-4 sm:grid-cols-2">
-          <label className="flex flex-col gap-1.5">
-            <span className="font-semibold">{t("firstName")}</span>
-            <input
-              name={`p.${index}.firstName`}
-              value={row.firstName}
-              onChange={(e) => update(index, { firstName: e.target.value })}
-              maxLength={RSVP_LIMITS.name}
-              autoComplete="off"
-              className={field}
-              {...invalid(`people.${index}.firstName`)}
-            />
-          </label>
-          <label className="flex flex-col gap-1.5">
-            <span className="font-semibold">{t("lastNameOptional")}</span>
-            <input
-              name={`p.${index}.lastName`}
-              value={row.lastName}
-              onChange={(e) => update(index, { lastName: e.target.value })}
-              maxLength={RSVP_LIMITS.name}
-              autoComplete="off"
-              className={field}
-              {...invalid(`people.${index}.lastName`)}
-            />
-          </label>
+          <Field label={t("firstName")}>
+            {(control) => (
+              <Input
+                {...control}
+                {...invalid(`people.${index}.firstName`)}
+                name={`p.${index}.firstName`}
+                value={row.firstName}
+                onChange={(e) => update(index, { firstName: e.target.value })}
+                maxLength={RSVP_LIMITS.name}
+                autoComplete="off"
+              />
+            )}
+          </Field>
+          <Field label={t("lastNameOptional")}>
+            {(control) => (
+              <Input
+                {...control}
+                {...invalid(`people.${index}.lastName`)}
+                name={`p.${index}.lastName`}
+                value={row.lastName}
+                onChange={(e) => update(index, { lastName: e.target.value })}
+                maxLength={RSVP_LIMITS.name}
+                autoComplete="off"
+              />
+            )}
+          </Field>
         </div>
         {celebrations.map((c) => (
-          <fieldset key={c.id} className="flex flex-col gap-2" {...invalid(`people.${index}.${c.id}`)}>
-            <legend className="mb-2 text-base font-semibold text-text">{c.legend}</legend>
-            <div className="flex flex-wrap gap-3">
-              {(["yes", "no"] as const).map((value) => (
-                <label key={value} className={choice}>
-                  <input
-                    type="radio"
-                    name={`p.${index}.at.${c.id}`}
-                    value={value}
-                    checked={row.attending[c.id] === value}
-                    onChange={() => update(index, { attending: { ...row.attending, [c.id]: value } })}
-                    className="sr-only"
-                  />
-                  {t(value)}
-                </label>
-              ))}
-            </div>
-          </fieldset>
+          <ChoiceGroup key={c.id} legend={c.legend} {...invalid(`people.${index}.${c.id}`)}>
+            {(["yes", "no"] as const).map((value) => (
+              <Choice
+                key={value}
+                label={t(value)}
+                name={`p.${index}.at.${c.id}`}
+                value={value}
+                checked={row.attending[c.id] === value}
+                onChange={() => update(index, { attending: { ...row.attending, [c.id]: value } })}
+              />
+            ))}
+          </ChoiceGroup>
         ))}
         {child && !row.id ? (
           <div>
@@ -138,7 +131,7 @@ export function RsvpForm({
                 // The button may only appear after the removal.
                 setTimeout(() => addButton.current?.focus(), 0);
               }}
-              className="inline-flex min-h-11 items-center text-base text-muted underline underline-offset-4 hover:text-text"
+              className="inline-flex min-h-11 items-center text-base text-muted underline underline-offset-4 hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink"
             >
               {t("removeChild", { name: label })}
             </button>
@@ -152,7 +145,7 @@ export function RsvpForm({
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-8" data-testid="rsvp-form">
       <input type="hidden" name="locale" value={locale} />
       {messages.length > 0 ? (
-        <div ref={alert} tabIndex={-1} role="alert" className="rounded-2xl border-2 border-accent-ink bg-surface p-5 outline-none" data-testid="rsvp-errors">
+        <div ref={alert} tabIndex={-1} role="alert" className={cardClass({}, "border-2 border-accent-ink outline-none")} data-testid="rsvp-errors">
           <p className="font-semibold text-text">{t("errorsTitle")}</p>
           <ul className="mt-2 flex list-disc flex-col gap-1 pl-5">
             {messages.map((m) => (
@@ -165,43 +158,36 @@ export function RsvpForm({
       ) : null}
 
       <section className="flex flex-col gap-4" aria-labelledby={`${errorsId}-adults`}>
-        <h2 id={`${errorsId}-adults`} className="font-display text-3xl text-text">
-          {t("peopleTitle")}
-        </h2>
-        <p className="text-muted">{t("peopleHint")}</p>
+        <Heading id={`${errorsId}-adults`}>{t("peopleTitle")}</Heading>
+        <Text tone="muted">{t("peopleHint")}</Text>
         {adults.map((row, i) => person(row, i))}
       </section>
 
       {childrenMax > 0 ? (
         <section className="flex flex-col gap-4" aria-labelledby={`${errorsId}-kids`}>
-          <h2 id={`${errorsId}-kids`} className="font-display text-3xl text-text">
-            {t("childrenTitle")}
-          </h2>
-          <p className="text-muted">{t("childrenHint", { n: childrenMax })}</p>
+          <Heading id={`${errorsId}-kids`}>{t("childrenTitle")}</Heading>
+          <Text tone="muted">{t("childrenHint", { n: childrenMax })}</Text>
           {kids.map((row, j) => person(row, adults.length + j))}
           {kids.length < childrenMax ? (
             <div>
-              <button
+              <Button
                 ref={addButton}
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => setKids((list) => [...list, withKey({ id: "", firstName: "", lastName: "", isChild: true, attending: {} })])}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-primary px-5 text-sm font-semibold text-text transition-colors hover:bg-primary hover:text-on-primary motion-reduce:transition-none"
               >
                 {t("addChild")}
-              </button>
+              </Button>
             </div>
           ) : null}
         </section>
       ) : null}
 
       <div>
-        <button
-          type="submit"
-          disabled={pending}
-          className="inline-flex min-h-12 items-center justify-center rounded-full bg-primary px-8 text-base font-semibold text-on-primary transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-70 motion-reduce:transition-none"
-        >
+        <Button type="submit" size="lg" disabled={pending} className="disabled:cursor-wait">
           {pending ? t("sending") : t("submit")}
-        </button>
+        </Button>
       </div>
     </form>
   );

@@ -1,3 +1,4 @@
+import { cardClass, containerClass, Eyebrow, Heading, headingClass } from "@noces/ui";
 import { formatLongDate } from "@noces/core/format";
 import { requireAccess } from "@noces/core/server";
 import { notFound } from "next/navigation";
@@ -7,7 +8,6 @@ import type { Contact } from "../config";
 import { currentContent } from "../content";
 import { tr } from "../text";
 import { Blocks } from "../ui/blocks";
-import { ui } from "../ui/classes";
 import { MapLinks } from "../ui/map-links";
 import { PageHeader } from "../ui/page-header";
 import { visibleContacts, visibleInfoSections } from "../visibility";
@@ -49,7 +49,7 @@ async function Info({ locale }: { locale: string }) {
   ];
 
   return (
-    <div className={`${ui.container} grid gap-10 py-12 sm:py-16 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-16`}>
+    <div className={containerClass("default", "grid gap-10 py-12 sm:py-16 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-16")}>
       {toc.length > 1 ? (
         <nav aria-label={t("toc")} data-testid="info-toc" className="lg:sticky lg:top-24 lg:self-start">
           <ol className="flex flex-wrap gap-2 lg:flex-col lg:gap-0 lg:border-l lg:border-border">
@@ -57,7 +57,7 @@ async function Info({ locale }: { locale: string }) {
               <li key={entry.id}>
                 <a
                   href={`#${entry.id}`}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border px-4 text-sm text-text hover:border-primary lg:rounded-none lg:border-0 lg:border-l-2 lg:border-transparent lg:hover:border-accent"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-control border border-border px-4 text-sm text-text hover:border-primary lg:rounded-none lg:border-0 lg:border-l-2 lg:border-transparent lg:hover:border-accent"
                 >
                   <span className="font-display text-accent-ink tabular-nums">{String(i + 1).padStart(2, "0")}</span>
                   {entry.title}
@@ -73,17 +73,17 @@ async function Info({ locale }: { locale: string }) {
       <div className="flex min-w-0 flex-col gap-14">
         {showVenues ? (
           <section id="venues" aria-labelledby="venues-title" className="flex scroll-mt-24 flex-col gap-6">
-            <h2 id="venues-title" className={ui.h2}>
+            <Heading id="venues-title">
               {t("venues")}
-            </h2>
+            </Heading>
             <ul className="flex flex-col divide-y divide-border border-y border-border">
               {access.celebrations.map((c) => {
                 const entry = content.programme?.celebrations[c.id];
                 const venue = shownVenue(c, entry);
                 return (
                   <li key={c.id} data-testid={`venue-${c.id}`} className="flex flex-col gap-2 py-6">
-                    <p className={`${ui.eyebrow} first-letter:uppercase`}>{formatLongDate(c.date, locale)}</p>
-                    <h3 className={ui.h3}>{tr(c.title, locale)}</h3>
+                    <Eyebrow className="first-letter:uppercase">{formatLongDate(c.date, locale)}</Eyebrow>
+                    <Heading level={3}>{tr(c.title, locale)}</Heading>
                     {venue.confirmed ? (
                       <>
                         {venue.name ? <p className="font-semibold text-text">{venue.name}</p> : null}
@@ -106,9 +106,9 @@ async function Info({ locale }: { locale: string }) {
 
         {sections.map((section) => (
             <section key={section.id} id={section.id} aria-labelledby={`${section.id}-title`} data-testid={`info-${section.id}`} className="flex scroll-mt-24 flex-col gap-4">
-              <h2 id={`${section.id}-title`} className={ui.h2}>
+              <Heading id={`${section.id}-title`}>
                 {tr(section.title, locale)}
-              </h2>
+              </Heading>
               <div className="text-lg text-muted">
                 <Blocks blocks={section.blocks} locale={locale} />
               </div>
@@ -117,9 +117,9 @@ async function Info({ locale }: { locale: string }) {
 
         {contacts.length > 0 ? (
           <section id="contacts" aria-labelledby="contacts-title" data-testid="info-contacts" className="flex scroll-mt-24 flex-col gap-6">
-            <h2 id="contacts-title" className={ui.h2}>
+            <Heading id="contacts-title">
               {t("contacts")}
-            </h2>
+            </Heading>
             <ul className="grid gap-4 sm:grid-cols-2">
               {contacts.map((contact) => (
                 <ContactCard key={contact.name} contact={contact} locale={locale} />
@@ -134,11 +134,11 @@ async function Info({ locale }: { locale: string }) {
 
 async function ContactCard({ contact, locale }: { contact: Contact; locale: string }) {
   const t = await getTranslations({ locale, namespace: "content" });
-  const linkClass = "inline-flex min-h-11 items-center rounded-full border border-border px-4 text-sm font-semibold text-text hover:border-primary";
+  const linkClass = "inline-flex min-h-11 items-center rounded-control border border-border px-4 text-sm font-semibold text-text hover:border-primary";
   return (
-    <li className={`${ui.card} flex flex-col gap-3 p-6`}>
+    <li className={cardClass({ padding: "none" }, "flex flex-col gap-3 p-6")}>
       <div>
-        <p className={ui.h3}>{contact.name}</p>
+        <p className={headingClass("subsection")}>{contact.name}</p>
         {contact.role ? <p className="text-muted">{tr(contact.role, locale)}</p> : null}
       </div>
       {contact.phone ? <p className="text-text tabular-nums">{contact.phone}</p> : null}

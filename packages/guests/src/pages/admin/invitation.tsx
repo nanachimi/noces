@@ -1,5 +1,6 @@
 import { adminMetadata, getAdminI18n } from "@noces/core/admin/server";
-import { Badge, CopyButton, Notice, PageTitle, Panel, primaryButton, secondaryButton } from "@noces/core/admin/ui";
+import { CopyButton } from "@noces/core/admin/ui";
+import { Badge, Button, buttonClass, Card, Notice, PageTitle } from "@noces/ui";
 import { weddingDb } from "@noces/core/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -14,7 +15,7 @@ export const generateMetadata = () => adminMetadata("invitations.one");
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 const NOTICES = ["created", "updated", "updatedKept", "regenerated", "sent", "confirm"];
-const linkClass = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-text/30 bg-surface px-5 text-xs font-semibold tracking-[0.2em] uppercase text-text hover:border-text";
+const linkClass = buttonClass({ variant: "secondary", size: "sm", caps: true });
 
 /** An invitation: its link and message to send, its answer, its details, deletion. */
 export default async function InvitationPage({ params, searchParams }: Props) {
@@ -53,22 +54,22 @@ export default async function InvitationPage({ params, searchParams }: Props) {
           </span>
         }
       />
-      {notice ? <Notice tone={notice === "confirm" ? "warn" : "info"}>{t(`invitations.notice.${notice}`)}</Notice> : null}
+      {notice ? <Notice tone={notice === "confirm" ? "warning" : "info"} className="mb-6">{t(`invitations.notice.${notice}`)}</Notice> : null}
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="flex flex-col gap-6">
-          <Panel title={t("invitations.link")}>
+          <Card title={t("invitations.link")}>
             {url && link && message ? (
               <div className="flex flex-col gap-4" data-testid="invitation-link">
                 <p className="text-sm text-muted">{t("invitations.linkHelp", { level: level ? pick(level.label) : household.level })}</p>
                 <div className="flex flex-wrap items-center gap-3">
-                  <code className="min-w-0 flex-1 rounded-lg border border-border bg-background px-3 py-2 text-sm break-all" data-testid="invitation-url">
+                  <code className="min-w-0 flex-1 rounded-field border border-border bg-background px-3 py-2 text-sm break-all" data-testid="invitation-url">
                     {url}
                   </code>
                   <CopyButton text={url} label={t("invitations.copyLink", { name: household.name })} />
                 </div>
                 <h3 className="mt-2 font-semibold">{t("invitations.messageTitle", { language })}</h3>
-                <pre className="rounded-lg border border-border bg-background p-4 font-sans text-base whitespace-pre-wrap" lang={household.locale} data-testid="invitation-message">
+                <pre className="rounded-field border border-border bg-background p-4 font-sans text-base whitespace-pre-wrap" lang={household.locale} data-testid="invitation-message">
                   {message.text}
                 </pre>
                 <div className="flex flex-wrap gap-3">
@@ -93,16 +94,16 @@ export default async function InvitationPage({ params, searchParams }: Props) {
                   {link.sentAt ? null : (
                     <form action={markSentAction}>
                       {hidden}
-                      <button type="submit" className={primaryButton}>
+                      <Button type="submit" caps>
                         {t("invitations.markSent")}
-                      </button>
+                      </Button>
                     </form>
                   )}
                   <form action={regenerateLinkAction} className="flex flex-col gap-1">
                     {hidden}
-                    <button type="submit" className={secondaryButton}>
+                    <Button type="submit" variant="secondary" size="sm" caps>
                       {t("invitations.regenerate")}
-                    </button>
+                    </Button>
                   </form>
                 </div>
                 <p className="text-sm text-muted">{t("invitations.regenerateHelp")}</p>
@@ -112,15 +113,15 @@ export default async function InvitationPage({ params, searchParams }: Props) {
                 {hidden}
                 <p className="text-muted">{t("invitations.noLink")}</p>
                 <div>
-                  <button type="submit" className={primaryButton}>
+                  <Button type="submit" caps>
                     {t("invitations.regenerate")}
-                  </button>
+                  </Button>
                 </div>
               </form>
             )}
-          </Panel>
+          </Card>
 
-          <Panel title={t("invitations.editTitle")}>
+          <Card title={t("invitations.editTitle")}>
             <InvitationForm
               id={household.id}
               answered={household.answeredAt !== null}
@@ -140,11 +141,11 @@ export default async function InvitationPage({ params, searchParams }: Props) {
               locales={languageOptions(wedding, locale)}
               maxPeople={invitationOptions(wedding).maxPeople}
             />
-          </Panel>
+          </Card>
         </div>
 
         <div className="flex flex-col gap-6">
-          <Panel title={t("invitations.answerTitle")}>
+          <Card title={t("invitations.answerTitle")}>
             {household.answeredAt ? (
               <div className="flex flex-col gap-3" data-testid="invitation-answer">
                 <p className="text-sm text-muted">{t("invitations.answeredOn", { date: date(household.answeredAt) })}</p>
@@ -170,29 +171,29 @@ export default async function InvitationPage({ params, searchParams }: Props) {
             ) : (
               <p className="text-muted">{t("invitations.notAnswered")}</p>
             )}
-          </Panel>
+          </Card>
 
           {household.notes ? (
-            <Panel title={t("invitations.form.notes")}>
+            <Card title={t("invitations.form.notes")}>
               <p className="whitespace-pre-wrap">{household.notes}</p>
-            </Panel>
+            </Card>
           ) : null}
 
-          <Panel title={t("invitations.delete")}>
+          <Card title={t("invitations.delete")}>
             <form action={deleteInvitationAction} className="flex flex-col gap-3" data-testid="invitation-delete">
               {hidden}
               <p className="text-sm text-muted">{t("invitations.deleteHelp")}</p>
               <label className="flex min-h-11 items-center gap-3">
-                <input type="checkbox" name="confirm" className="size-5 accent-current" />
+                <input type="checkbox" name="confirm" className="size-5 accent-primary" />
                 {t("invitations.deleteConfirm")}
               </label>
               <div>
-                <button type="submit" className={secondaryButton}>
+                <Button type="submit" variant="secondary" size="sm" caps>
                   {t("invitations.delete")}
-                </button>
+                </Button>
               </div>
             </form>
-          </Panel>
+          </Card>
         </div>
       </div>
     </>

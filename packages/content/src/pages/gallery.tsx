@@ -1,3 +1,4 @@
+import { containerClass } from "@noces/ui";
 import { requireAccess } from "@noces/core/server";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
@@ -6,7 +7,6 @@ import { currentContent } from "../content";
 import { privateImage } from "../images/manifest";
 import { currentSite } from "@noces/core/server";
 import { tr } from "../text";
-import { ui } from "../ui/classes";
 import { GalleryGrid } from "../ui/gallery-grid";
 import { PageHeader } from "../ui/page-header";
 import { visiblePhotos } from "../visibility";
@@ -39,7 +39,7 @@ async function Gallery({ locale }: { locale: string }) {
   const items = photos.map((photo) => ({ file: photo.file, alt: tr(photo.alt, locale), position: photo.position, image: privateImage(site.id, photo.file) }));
 
   return (
-    <div className={`${ui.container} flex flex-col gap-8 py-12 sm:py-16`}>
+    <div className={containerClass("default", "flex flex-col gap-8 py-12 sm:py-16")}>
       <NextIntlClientProvider messages={{ content: { gallery: messages.content.gallery } }}>
         <GalleryGrid items={items} />
       </NextIntlClientProvider>

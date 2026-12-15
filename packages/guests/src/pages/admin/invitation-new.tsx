@@ -1,5 +1,5 @@
 import { adminMetadata, getAdminI18n } from "@noces/core/admin/server";
-import { PageTitle } from "@noces/core/admin/ui";
+import { PageTitle } from "@noces/ui";
 import Link from "next/link";
 import { guestsSite, invitationOptions, languageOptions } from "../../server";
 import { InvitationForm } from "./invitation-form";
