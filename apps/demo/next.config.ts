@@ -2,13 +2,13 @@ import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
 const nextConfig: NextConfig = {
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Every page depends on the wedding of its address (and most on the session): rendered per
+  // request, no static shell shared between weddings (decision 28).
   // Noces packages are published as TypeScript sources.
   transpilePackages: ["@noces/core", "@noces/content", "@noces/guests"],
   turbopack: {
-    // Packages read this wedding's configuration through "@noces/wedding".
-    resolveAlias: { "@noces/wedding": "./wedding.config.ts" },
+    // Packages read the modules this app offers through "@noces/app".
+    resolveAlias: { "@noces/app": "./noces.config.ts" },
   },
 };
 

@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
-import { E2E, e2eLinks } from "./fixtures";
+import { contextOptions, E2E, e2eLinks } from "./fixtures";
 
 test.use({ locale: "fr-FR" });
 
@@ -145,7 +145,7 @@ test("invitations in the back-office: create, send, answer, follow, new link, ex
 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
   const url = (await page.getByTestId("invitation-url").textContent())!;
-  expect(url).toMatch(/^http:\/\/localhost:\d+\/fr\/i\/[A-Za-z0-9_-]{22}$/);
+  expect(url).toMatch(/^http:\/\/camille-sacha\.localhost:\d+\/fr\/i\/[A-Za-z0-9_-]{22}$/);
   await expect(page.getByTestId("invitation-message")).toContainText(`Bonjour ${name},`);
   await expect(page.getByTestId("invitation-message")).toContainText(url);
   await expect(page.getByRole("link", { name: "Préparer dans WhatsApp" })).toHaveAttribute("href", /^https:\/\/wa\.me\/33639980099\?text=/);
@@ -153,7 +153,7 @@ test("invitations in the back-office: create, send, answer, follow, new link, ex
   await expect(page.getByTestId("invitation-tracking")).toContainText("Envoyée le");
 
   // The household opens its link and answers.
-  const guest = await browser.newContext({ locale: "fr-FR" });
+  const guest = await browser.newContext({ ...contextOptions(), locale: "fr-FR" });
   const guestPage = await guest.newPage();
   await openLink(guestPage, new URL(url).pathname.replace(/^\/fr/, ""));
   await guestPage.goto("/fr/repondre");

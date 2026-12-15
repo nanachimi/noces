@@ -12,8 +12,8 @@
       "@/*": [
         "./*"
       ],
-      "@noces/wedding": [
-        "./wedding.config.ts"
+      "@noces/app": [
+        "./noces.config.ts"
       ]
     }
   },

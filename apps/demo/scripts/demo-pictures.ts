@@ -4,7 +4,8 @@ import sharp from "sharp";
 
 /*
  * Pictures of the fictitious demo wedding: simple drawn landscapes (no photo of anyone), written
- * to private/ as JPEG like a couple's own photos. Run once; the results are committed.
+ * to weddings/camille-sacha/pictures/ as JPEG like a couple’s own photos. Run once; the results
+ * are committed.
  */
 
 type Scene = { file: string; sky: [string, string]; sun: string; hills: string[]; water?: string; extra?: string };
@@ -40,10 +41,10 @@ function svg(scene: Scene) {
   </svg>`;
 }
 
-const root = join(import.meta.dirname, "..", "private");
+const root = join(import.meta.dirname, "..", "weddings", "camille-sacha", "pictures");
 for (const scene of scenes) {
   const path = join(root, scene.file);
   await mkdir(dirname(path), { recursive: true });
   await writeFile(path, await sharp(Buffer.from(svg(scene))).jpeg({ quality: 82, mozjpeg: true }).toBuffer());
 }
-console.log(`${scenes.length} demo pictures written to private/.`);
+console.log(`${scenes.length} demo pictures written to weddings/camille-sacha/pictures/.`);

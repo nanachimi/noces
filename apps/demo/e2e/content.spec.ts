@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { E2E } from "./fixtures";
+import { contextOptions, E2E } from "./fixtures";
 
 async function signIn(page: Page, code: string, locale = "fr") {
   await page.goto(locale === "fr" ? "/fr/acces" : `/${locale}/access`);
@@ -53,16 +53,16 @@ test("the whole wedding: menu, home and programme with times, venues and calenda
   const ics = (await timed.text()).replace(/\r\n /g, "");
   expect(ics).toContain("DTSTART:20280616T130000Z\r\nDTEND:20280616T134500Z");
   expect(ics).toContain("SUMMARY:Mariage civil · Camille & Sacha");
-  expect(ics).toMatch(/URL:http:\/\/localhost:\d+\/fr\/programme#civil/);
+  expect(ics).toMatch(/URL:http:\/\/camille-sacha\.localhost:\d+\/fr\/programme#civil/);
   const allDay = await (await page.request.get("/api/calendar/ceremony?locale=de")).text();
   expect(allDay).toContain("DTSTART;VALUE=DATE:20280617");
   expect(allDay).toContain("DESCRIPTION:Uhrzeit folgt");
   expect((await page.request.get("/api/calendar/brunch")).status()).toBe(404);
 });
 
-test("an access level only receives what it may see: pages, calendar files and pictures", async ({ page, browser, baseURL }) => {
+test("an access level only receives what it may see: pages, calendar files and pictures", async ({ page, browser }) => {
   // A whole-wedding session can load the reception garden; a ceremony-only one cannot.
-  const whole = await browser.newContext({ baseURL });
+  const whole = await browser.newContext(contextOptions());
   const wholePage = await whole.newPage();
   await signIn(wholePage, E2E.code);
   await wholePage.goto("/fr/galerie");

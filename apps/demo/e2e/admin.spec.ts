@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { E2E } from "./fixtures";
+import { contextOptions, E2E } from "./fixtures";
 
 // The sign-in page follows the browser language: French here.
 test.use({ locale: "fr-FR" });
@@ -23,7 +23,7 @@ test("the back-office needs its own session: guest session or nothing → sign-i
   await expect(form.getByRole("alert")).toHaveText("E-mail ou mot de passe incorrect.");
 });
 
-test("collective codes: create, then the code opens the site; rename, change, disable; journal", async ({ page, browser, baseURL }, testInfo) => {
+test("collective codes: create, then the code opens the site; rename, change, disable; journal", async ({ page, browser }, testInfo) => {
   const label = `Groupe ${testInfo.project.name} ${Math.random().toString(36).slice(2, 6)}`;
   const value = `G-${testInfo.project.name}-${Math.random().toString(36).slice(2, 7)}`.toUpperCase();
   await signIn(page);
@@ -42,7 +42,7 @@ test("collective codes: create, then the code opens the site; rename, change, di
   await expect(page.getByTestId("code-value")).toHaveText(value);
 
   // A guest enters with it: name asked (not a test code), listed on the code's page.
-  const guest = await browser.newContext({ baseURL });
+  const guest = await browser.newContext(contextOptions());
   const guestPage = await guest.newPage();
   await guestPage.goto("/fr/acces");
   await guestPage.getByLabel("Code d’invitation").fill(value);

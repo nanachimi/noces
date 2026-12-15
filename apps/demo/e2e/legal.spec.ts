@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("legal pages are public, translated, and read every value from wedding.config.ts", async ({ page }) => {
+test("legal pages are public, translated, and read every value from the wedding's configuration", async ({ page }) => {
   await page.goto("/fr/mentions-legales");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Mentions légales");
   await expect(page.getByText("Site privé de mariage publié par Camille D. et Sacha M.")).toBeVisible();
@@ -19,7 +19,7 @@ test("legal pages are public, translated, and read every value from wedding.conf
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Legal notice");
 });
 
-test("the theme colours of wedding.config.ts are applied", async ({ page }) => {
+test("the theme colours of the wedding are applied", async ({ page }) => {
   await page.goto("/fr/acces");
   const primary = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--color-primary").trim());
   expect(primary).toBe("#1f2a44");

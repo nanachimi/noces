@@ -5,8 +5,8 @@
   "description": "A fictitious wedding built with Noces, used for development and tests.",
   "type": "module",
   "scripts": {
-    "dev": "pnpm images && next dev --port 3200",
-    "build": "pnpm images && next build",
+    "dev": "next dev --port 3200",
+    "build": "next build",
     "start": "next start --port 3200",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
@@ -16,8 +16,9 @@
     "db:migrate": "tsx --env-file-if-exists=.env.local scripts/migrate.ts",
     "code:create": "tsx --env-file-if-exists=.env.local scripts/create-code.ts",
     "admin:create": "tsx --env-file-if-exists=.env.local scripts/admin-create.ts",
-    "images": "tsx scripts/images.ts",
-    "demo:pictures": "tsx scripts/demo-pictures.ts"
+    "demo:pictures": "tsx scripts/demo-pictures.ts",
+    "db:seed": "pnpm db:migrate && pnpm wedding:import weddings/camille-sacha weddings/noa-eli",
+    "wedding:import": "tsx --env-file-if-exists=.env.local scripts/wedding-import.ts"
   },
   "dependencies": {
     "@noces/core": "workspace:*",

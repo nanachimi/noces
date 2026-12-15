@@ -1,15 +1,13 @@
-import { contentModule } from "@noces/content/module";
-import { defineWedding } from "@noces/core/config";
-import { guestsModule } from "@noces/guests/module";
-import type { NocesModule } from "@noces/core/modules";
+import type { WeddingInput } from "@noces/core/config";
+import { defineWeddingFile } from "@noces/core/tenancy";
 import { content } from "./content";
 
 /*
  * Camille & Sacha: a fictitious couple, places and dates, used to develop and test Noces.
- * Never put a real couple's data in this repository.
+ * Never put a real couple's data in this repository. Imported with `pnpm wedding:import
+ * weddings/camille-sacha` (pictures from ./pictures); served at camille-sacha.<root domain>.
  */
-export const wedding = defineWedding({
-  id: "camille-sacha",
+const wedding: WeddingInput = {
   couple: { partners: [{ firstName: "Camille" }, { firstName: "Sacha" }] },
   locales: { default: "fr", supported: ["fr", "de", "en"] },
   timeZone: "Europe/Paris",
@@ -60,7 +58,10 @@ export const wedding = defineWedding({
     databaseRegion: { fr: "Irlande (Union européenne)", de: "Irland (Europäische Union)", en: "Ireland (European Union)" },
     deletionDate: "2028-10-31",
   },
-});
+};
 
-/** Modules of this wedding, in dependency order. */
-export const modules: NocesModule[] = [contentModule(wedding, content), guestsModule(wedding)];
+export default defineWeddingFile({
+  slug: "camille-sacha",
+  wedding,
+  modules: [{ name: "content", settings: content }, { name: "guests" }],
+});
