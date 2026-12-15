@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Card, Heading, Text } from "@noces/ui";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 import { monogram } from "../../config";
@@ -32,16 +33,18 @@ export default async function AccessPage({ params }: Props) {
       <div className="absolute top-3 right-3">
         <LanguageSwitcher locale={locale} current="/access" tone="dark" />
       </div>
-      <div className="w-full max-w-[460px] border border-accent px-8 py-12 outline outline-offset-8 outline-accent/35">
+      <Card tone="framed" padding="lg" className="w-full max-w-[460px]">
         <p aria-hidden="true" className="font-display text-2xl tracking-[0.3em] text-accent">
           {monogram(wedding)}
         </p>
-        <h1 className="mt-3 mb-2 font-display text-4xl">{t("title")}</h1>
-        <p className="mb-7 opacity-85">{t("intro")}</p>
+        <Heading level={1} size="page" className="mt-3 mb-2">
+          {t("title")}
+        </Heading>
+        <Text className="mb-7">{t("intro")}</Text>
         <NextIntlClientProvider messages={{ core: { access: (messages.core as Record<string, unknown>).access } }}>
           <Gate locale={locale} />
         </NextIntlClientProvider>
-      </div>
+      </Card>
       <LegalLinks locale={locale} tone="dark" />
     </main>
   );

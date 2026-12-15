@@ -1,5 +1,6 @@
 "use client";
 
+import { Button, Field, Input } from "@noces/ui";
 import { useTranslations } from "next-intl";
 import { useActionState, useEffect, useId, useRef, useSyncExternalStore } from "react";
 import { type AccessFormState, verifyCode } from "./actions";
@@ -8,10 +9,6 @@ const noopSubscribe = () => () => {};
 /** `?next=`, read in the browser so the page stays static; checked again on the server. */
 const nextFromUrl = () => new URLSearchParams(window.location.search).get("next") ?? "";
 
-const input =
-  "w-full border-0 border-b border-accent bg-transparent p-2.5 text-center text-xl text-on-primary placeholder:text-on-primary/60 focus-visible:border-b-2 focus-visible:outline-none";
-const button =
-  "mt-7 min-h-12 border border-accent px-8 text-base tracking-[0.2em] uppercase text-on-primary transition-colors hover:bg-accent hover:text-primary focus-visible:bg-accent focus-visible:text-primary disabled:cursor-wait";
 
 /**
  * The code form, then the name form (collective codes that are not test codes). Works without
@@ -47,25 +44,27 @@ export function Gate({ locale }: { locale: string }) {
       <p className="mb-5 text-lg">{t("name.intro")}</p>
       <div className="flex flex-col gap-4 text-left">
         {(["firstName", "lastName"] as const).map((name) => (
-          <label key={name} className="flex flex-col gap-1">
-            <span className="text-sm tracking-[0.2em] uppercase opacity-85">{t(`name.${name}`)}</span>
-            <input
-              ref={name === "firstName" ? firstNameRef : undefined}
-              name={name}
-              autoComplete={name === "firstName" ? "given-name" : "family-name"}
-              maxLength={60}
-              required
-              defaultValue={state[name]}
-              aria-invalid={state.nameMissing || undefined}
-              aria-describedby={message ? errorId : undefined}
-              className={input}
-            />
-          </label>
+          <Field key={name} tone="onPrimary" label={t(`name.${name}`)}>
+            {(control) => (
+              <Input
+                {...control}
+                tone="onPrimary"
+                ref={name === "firstName" ? firstNameRef : undefined}
+                name={name}
+                autoComplete={name === "firstName" ? "given-name" : "family-name"}
+                maxLength={60}
+                required
+                defaultValue={state[name]}
+                aria-invalid={state.nameMissing || undefined}
+                aria-describedby={message ? errorId : undefined}
+              />
+            )}
+          </Field>
         ))}
       </div>
-      <button type="submit" disabled={pending} className={button}>
+      <Button type="submit" variant="framed" size="lg" disabled={pending} className="mt-7 disabled:cursor-wait">
         {pending ? t("submitting") : t("submit")}
-      </button>
+      </Button>
       <p id={errorId} role="alert" className="mt-4 min-h-6 text-on-primary italic">
         {message}
       </p>
@@ -76,7 +75,8 @@ export function Gate({ locale }: { locale: string }) {
       <label htmlFor={codeId} className="sr-only">
         {t("codeLabel")}
       </label>
-      <input
+      <Input
+        tone="onPrimary"
         ref={codeRef}
         id={codeId}
         name="code"
@@ -91,11 +91,11 @@ export function Gate({ locale }: { locale: string }) {
         placeholder={t("placeholder")}
         aria-invalid={state.error ? true : undefined}
         aria-describedby={state.error ? errorId : undefined}
-        className={`${input} tracking-[0.3em] uppercase placeholder:text-base placeholder:tracking-[0.2em]`}
+        className="tracking-[0.3em] uppercase placeholder:text-base placeholder:tracking-[0.2em]"
       />
-      <button type="submit" disabled={pending} className={button}>
+      <Button type="submit" variant="framed" size="lg" disabled={pending} className="mt-7 disabled:cursor-wait">
         {pending ? t("submitting") : t("submit")}
-      </button>
+      </Button>
       <p id={errorId} role="alert" className="mt-4 min-h-6 text-on-primary italic">
         {message}
       </p>

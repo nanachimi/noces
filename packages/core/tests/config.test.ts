@@ -96,6 +96,8 @@ describe("theme and legal", () => {
       expect.stringMatching(/^theme\.colors: muted on surface /),
     ]);
     expect(issues({ ...base, theme: { colors: { primary: "#zzzzzz" } } })[0]).toMatch(/^theme\.colors\.primary: /);
+    expect(defineWedding({ ...base, theme: { preset: "minimal", fonts: { display: "didone" } } }).theme).toMatchObject({ preset: "minimal", shape: "square", fonts: { display: "didone", body: "modern-sans" } });
+    expect(issues({ ...base, theme: { preset: "baroque" as "classic" } })[0]).toMatch(/^theme\.preset: one of classic, garden, riviera, minimal$/);
     expect(issues({ ...base, legal: { ...base.legal, deletionDate: "2028-06-17" } })).toEqual(["legal.deletionDate: must come after the last celebration"]);
   });
 

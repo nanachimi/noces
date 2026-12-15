@@ -1,3 +1,4 @@
+import { BackLink, containerClass, Heading } from "@noces/ui";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
@@ -38,7 +39,9 @@ export function legalMetadata(kind: Kind) {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="font-display text-2xl">{title}</h2>
+      <Heading level={2} size="subsection">
+        {title}
+      </Heading>
       {children}
     </section>
   );
@@ -60,14 +63,16 @@ export function legalPage(kind: Kind) {
     const modulePrivacy = site.modules.flatMap((enabled) => enabled.module.site?.privacy?.(moduleContext(site, enabled)) ?? []);
     const current = kind === "notice" ? "/legal-notice" : "/privacy";
     return (
-      <main className="mx-auto flex max-w-[65ch] flex-col gap-8 px-4 py-12">
+      <main className={containerClass("prose", "flex flex-col gap-8 py-12")}>
         <div className="flex items-center justify-between gap-4">
-          <a href={localePath(locale, "/")} className="inline-flex min-h-11 items-center underline underline-offset-4">
-            ← {t("back")}
-          </a>
+          <BackLink href={localePath(locale, "/")} className="mb-0">
+            {t("back")}
+          </BackLink>
           <LanguageSwitcher locale={locale} current={current} />
         </div>
-        <h1 className="font-display text-4xl">{t(`${kind}.title`)}</h1>
+        <Heading level={1} size="page">
+          {t(`${kind}.title`)}
+        </Heading>
         {kind === "notice" ? (
           <>
             <Section title={t("notice.publisherTitle")}>

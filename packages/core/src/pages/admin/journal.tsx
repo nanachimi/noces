@@ -1,6 +1,6 @@
 import { journalRows } from "../../admin/journal";
 import { adminMetadata, getAdminI18n } from "../../admin/server";
-import { PageTitle } from "../../admin/ui/ui";
+import { cardClass, PageTitle } from "@noces/ui";
 import { weddingDb } from "../../next/session";
 
 export const generateMetadata = () => adminMetadata("journal.title");
@@ -20,7 +20,7 @@ export default async function JournalPage({ searchParams }: Props) {
       {rows.length === 0 ? (
         <p className="text-muted">{t("journal.empty")}</p>
       ) : (
-        <ol className="flex flex-col divide-y divide-border rounded-2xl border border-border bg-surface" data-testid="audit-log">
+        <ol className={cardClass({ padding: "none" }, "flex flex-col divide-y divide-border")} data-testid="audit-log">
           {rows.map((row, i) => (
             <li key={i} className="grid gap-1 p-4 sm:grid-cols-[12rem_10rem_1fr] sm:gap-4">
               <time dateTime={row.at.toISOString()} className="text-sm text-muted">

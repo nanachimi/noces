@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { MIN_CODE_LENGTH } from "../../../access/code";
 import { adminMetadata, getAdminI18n } from "../../../admin/server";
-import { PageTitle } from "../../../admin/ui/ui";
+import { PageTitle } from "@noces/ui";
 import { CodeForm } from "./form";
 
 export const generateMetadata = () => adminMetadata("codes.newTitle");

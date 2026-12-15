@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { themeSchema } from "./theme";
+import { themeSchema } from "@noces/ui/theme";
 
 /*
  * The configuration of one wedding. Everything that differs from one couple to the next lives

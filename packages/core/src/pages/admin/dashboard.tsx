@@ -1,7 +1,7 @@
 import { codesSummary } from "../../admin/codes";
 import { firstName } from "../../admin/profile";
 import { adminMetadata, getAdminI18n } from "../../admin/server";
-import { PageTitle, Stat } from "../../admin/ui/ui";
+import { PageTitle, Stat } from "@noces/ui";
 import { weddingDb } from "../../next/session";
 
 export const generateMetadata = () => adminMetadata("dashboard.title");

@@ -1,5 +1,5 @@
 import { type Wedding, type WeddingInput, weddingSchema } from "./schema";
-import { themeIssues } from "./theme";
+import { themeIssues } from "@noces/ui/theme";
 
 export class WeddingConfigError extends Error {
   constructor(readonly issues: string[]) {

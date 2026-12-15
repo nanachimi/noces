@@ -16,7 +16,6 @@
     "./proxy": "./src/next/proxy.ts",
     "./pages/access": "./src/pages/access/page.tsx",
     "./ui": "./src/ui/index.ts",
-    "./theme.css": "./src/theme.css",
     "./db/migrate": "./src/db/migrate.ts",
     "./admin": "./src/admin/index.ts",
     "./pages/admin/root-layout": "./src/pages/admin/root-layout.tsx",
@@ -39,7 +38,8 @@
     "./admin/server": "./src/admin/server.ts",
     "./admin/ui": "./src/admin/ui/index.ts",
     "./admin/i18n": "./src/admin/i18n/index.ts",
-    "./tenancy": "./src/tenancy/index.ts"
+    "./tenancy": "./src/tenancy/index.ts",
+    "./pages/admin/design": "./src/pages/admin/design/page.tsx"
   },
   "scripts": {
     "lint": "eslint .",
@@ -54,7 +54,8 @@
     "jose": "^6.2.15",
     "postgres": "^4.1.0",
     "next-intl": "^4.14.9",
-    "server-only": "^0.0.1"
+    "server-only": "^0.0.1",
+    "@noces/ui": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^24",

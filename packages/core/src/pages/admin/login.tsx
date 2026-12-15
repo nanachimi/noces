@@ -8,6 +8,7 @@ import { getAdmin, loginLocale } from "../../admin/server";
 import { currentSite } from "../../next/session";
 import { AdminI18nProvider } from "../../admin/ui/i18n-provider";
 import { LoginForm } from "./login-form";
+import { cardClass } from "@noces/ui";
 
 export const metadata: Metadata = { title: "Back-office" };
 
@@ -55,13 +56,13 @@ async function Login({ searchParams }: Props) {
                 href={`/admin/login?lang=${l}`}
                 lang={l}
                 aria-current={l === locale ? "true" : undefined}
-                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-3 text-xs font-semibold tracking-[0.2em] uppercase text-muted aria-[current=true]:bg-surface aria-[current=true]:text-text"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-control px-3 text-xs font-semibold tracking-[0.2em] uppercase text-muted aria-[current=true]:bg-surface aria-[current=true]:text-text"
               >
                 {l}
               </Link>
             ))}
           </nav>
-          <div className="w-full rounded-2xl border border-border bg-surface p-6 shadow-sm">
+          <div className={cardClass({}, "w-full p-6 shadow-sm")}>
             <LoginForm />
           </div>
           <p className="text-center text-sm text-muted">{t("login.noAccount")}</p>

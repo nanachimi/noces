@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { ButtonLink, Card, Button, Eyebrow, Heading, Text } from "@noces/ui";
 import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
@@ -49,38 +49,42 @@ async function Invitation({ params }: Props) {
 
   return (
     <>
-      <div className="w-full max-w-[460px] border border-accent px-8 py-12 outline outline-offset-8 outline-accent/35" data-testid={link ? "invite" : "invite-invalid"}>
+      <Card tone="framed" padding="lg" className="w-full max-w-[460px]" data-testid={link ? "invite" : "invite-invalid"}>
         <p aria-hidden="true" className="font-display text-2xl tracking-[0.3em] text-accent">
           {monogram(wedding)}
         </p>
         {link ? (
           <>
-            <p className="mt-6 text-xs font-semibold tracking-[0.3em] uppercase opacity-85">{t("eyebrow")}</p>
-            <h1 className="mt-3 font-display text-5xl">
+            <Eyebrow tone="inherit" className="mt-6 tracking-[0.3em]">
+              {t("eyebrow")}
+            </Eyebrow>
+            <Heading level={1} size="title" className="mt-3">
               {a.firstName} &amp; {b.firstName}
-            </h1>
+            </Heading>
             <p className="mt-6 font-display text-2xl" data-testid="invite-for">
               {t("for", { name: link.label })}
             </p>
-            <p className="mt-4 mb-8 opacity-85">{t("text")}</p>
+            <Text className="mt-4 mb-8">{t("text")}</Text>
             <form action={openInvitation}>
               <input type="hidden" name="locale" value={locale} />
               <input type="hidden" name="token" value={token} />
-              <button type="submit" className="min-h-12 border border-accent px-8 text-base tracking-[0.2em] text-on-primary uppercase transition-colors hover:bg-accent hover:text-primary focus-visible:bg-accent focus-visible:text-primary">
+              <Button type="submit" variant="framed" size="lg">
                 {t("open")}
-              </button>
+              </Button>
             </form>
           </>
         ) : (
           <>
-            <h1 className="mt-6 font-display text-4xl">{t("invalidTitle")}</h1>
-            <p className="mt-4 mb-8 opacity-85">{t("invalidText")}</p>
-            <Link href={localePath(locale, "/access")} className="inline-flex min-h-12 items-center border border-accent px-8 text-base tracking-[0.2em] uppercase transition-colors hover:bg-accent hover:text-primary focus-visible:bg-accent focus-visible:text-primary">
+            <Heading level={1} size="page" className="mt-6">
+              {t("invalidTitle")}
+            </Heading>
+            <Text className="mt-4 mb-8">{t("invalidText")}</Text>
+            <ButtonLink href={localePath(locale, "/access")} variant="framed" size="lg">
               {t("invalidCta")}
-            </Link>
+            </ButtonLink>
           </>
         )}
-      </div>
+      </Card>
       <LegalLinks locale={locale} tone="dark" />
     </>
   );

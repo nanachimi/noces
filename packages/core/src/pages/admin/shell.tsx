@@ -24,6 +24,7 @@ export default async function AdminShellLayout({ children }: { children: ReactNo
     ...site.modules.flatMap((enabled) => (enabled.module.admin?.nav ?? []).filter((item) => item.visible?.(moduleContext(site, enabled)) ?? true)),
     { href: "/admin/codes", label: "nav.codes" },
     { href: "/admin/journal", label: "nav.journal" },
+    { href: "/admin/design", label: "nav.design" },
   ].map(({ href, label }) => ({ href, label }));
   return (
     <AdminI18nProvider messages={DICTIONARY[admin.locale]}>

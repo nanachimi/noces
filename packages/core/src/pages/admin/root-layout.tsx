@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AdminRootLayout({ children }: { children: ReactNode }) {
   const { wedding } = await currentSite();
   return (
-    <html lang={wedding.locales.default} style={themeStyle(wedding.theme.colors) as CSSProperties}>
+    <html lang={wedding.locales.default} style={themeStyle(wedding.theme) as CSSProperties}>
       <body className="min-h-dvh bg-background text-text antialiased">{children}</body>
     </html>
   );

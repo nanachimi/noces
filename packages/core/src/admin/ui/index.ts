@@ -1,5 +1,6 @@
-/* Pieces of the back-office for modules' pages: layout, buttons, notices, copy, texts in the browser. */
-export { secondaryButtonClass } from "./classes";
+/*
+ * Pieces of the back-office for modules' pages that need the back-office itself: copy, texts in the
+ * browser. Everything else (buttons, cards, fields, notices, tables…) comes from @noces/ui.
+ */
 export { CopyButton } from "./copy-button";
 export { useAdminT } from "./i18n-provider";
-export { Badge, ButtonLink, field, Notice, PageTitle, Panel, primaryButton, secondaryButton, Stat } from "./ui";

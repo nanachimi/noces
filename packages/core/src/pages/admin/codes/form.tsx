@@ -1,54 +1,46 @@
 "use client";
 
+import { Button, Checkbox, ChoiceGroup, type ControlProps, Field, Input, Notice } from "@noces/ui";
 import { useActionState } from "react";
 import { useAdminT } from "../../../admin/ui/i18n-provider";
 import { type CodeFormState, createCode } from "./actions";
-
-const field =
-  "min-h-12 w-full rounded-lg border border-text/25 bg-surface px-4 py-2 text-lg text-text focus-visible:outline-2 focus-visible:outline-accent-ink aria-[invalid=true]:border-accent-ink";
 
 /** New collective code: who it is for, the code, the access level, test flag, number of uses. */
 export function CodeForm({ levels, minLength }: { levels: { id: string; label: string }[]; minLength: number }) {
   const [state, action, pending] = useActionState<CodeFormState, FormData>(createCode, { error: null, values: {} });
   const t = useAdminT();
-  const invalid = (...errors: string[]) => (state.error && errors.includes(state.error) ? { "aria-invalid": true, "aria-describedby": "code-form-error" } : {});
+  // The error is said once, at the top; the fields it concerns point to it.
+  const checked = (control: ControlProps, ...errors: string[]): ControlProps =>
+    state.error && errors.includes(state.error) ? { ...control, "aria-invalid": true, "aria-describedby": [control["aria-describedby"], "code-form-error"].filter(Boolean).join(" ") } : control;
   return (
     <form action={action} className="flex max-w-xl flex-col gap-6" data-testid="code-form" noValidate>
       {state.error ? (
-        <p id="code-form-error" role="alert" className="rounded-lg border border-accent-ink/60 bg-background px-4 py-3">
+        <Notice id="code-form-error" tone="warning">
           {t(`codes.error.${state.error}`, { min: minLength })}
-        </p>
+        </Notice>
       ) : null}
-      <label className="flex flex-col gap-1.5">
-        <span className="font-semibold">{t("codes.form.label")}</span>
-        <input name="label" defaultValue={state.values.label} placeholder={t("codes.form.labelPlaceholder")} maxLength={120} className={field} {...invalid("label")} />
-      </label>
-      <label className="flex flex-col gap-1.5">
-        <span className="font-semibold">{t("codes.form.code")}</span>
-        <span className="text-sm text-muted">{t("codes.codeRules", { min: minLength })}</span>
-        <input name="code" defaultValue={state.values.code} autoComplete="off" spellCheck={false} maxLength={64} className={`${field} tracking-[0.2em] uppercase`} {...invalid("length", "duplicate")} />
-      </label>
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1.5 font-semibold">{t("codes.form.level")}</legend>
+      <Field label={t("codes.form.label")}>
+        {(control) => <Input {...checked(control, "label")} name="label" defaultValue={state.values.label} placeholder={t("codes.form.labelPlaceholder")} maxLength={120} />}
+      </Field>
+      <Field label={t("codes.form.code")} hint={t("codes.codeRules", { min: minLength })}>
+        {(control) => (
+          <Input {...checked(control, "length", "duplicate")} name="code" defaultValue={state.values.code} autoComplete="off" spellCheck={false} maxLength={64} className="tracking-[0.2em] uppercase" />
+        )}
+      </Field>
+      <ChoiceGroup legend={t("codes.form.level")} className="[&>div]:flex-col [&>div]:gap-2">
         {levels.map((level, i) => (
-          <label key={level.id} className="flex min-h-11 items-center gap-3 rounded-lg border border-border p-3 has-[:checked]:border-text">
-            <input type="radio" name="level" value={level.id} defaultChecked={state.values.level ? state.values.level === level.id : i === 0} className="size-4 accent-current" />
+          <label key={level.id} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-field border border-border p-3 has-[:checked]:border-text">
+            <input type="radio" name="level" value={level.id} defaultChecked={state.values.level ? state.values.level === level.id : i === 0} className="size-5 accent-primary" />
             {level.label}
           </label>
         ))}
-      </fieldset>
-      <label className="flex min-h-11 items-center gap-3">
-        <input type="checkbox" name="isTest" className="size-5 accent-current" />
-        {t("codes.form.test")}
-      </label>
-      <label className="flex flex-col gap-1.5">
-        <span className="font-semibold">{t("codes.form.maxUses")}</span>
-        <input name="maxUses" inputMode="numeric" defaultValue={state.values.maxUses} className={`${field} max-w-40`} {...invalid("uses")} />
-      </label>
+      </ChoiceGroup>
+      <Checkbox name="isTest" label={t("codes.form.test")} />
+      <Field label={t("codes.form.maxUses")}>{(control) => <Input {...checked(control, "uses")} name="maxUses" inputMode="numeric" defaultValue={state.values.maxUses} className="max-w-40" />}</Field>
       <div>
-        <button type="submit" disabled={pending} className="inline-flex min-h-12 items-center justify-center rounded-full bg-primary px-6 text-xs font-semibold tracking-[0.2em] uppercase text-on-primary disabled:opacity-60">
+        <Button type="submit" disabled={pending} caps>
           {t("codes.form.create")}
-        </button>
+        </Button>
       </div>
     </form>
   );

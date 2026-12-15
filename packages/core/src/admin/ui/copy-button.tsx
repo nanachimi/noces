@@ -1,19 +1,21 @@
 "use client";
 
+import { Button } from "@noces/ui";
 import { useState } from "react";
 import { useAdminT } from "./i18n-provider";
-import { secondaryButtonClass } from "./classes";
 
 /** Copies a text; "Copied" for two seconds. */
 export function CopyButton({ text, label, testId }: { text: string; label: string; testId?: string }) {
   const t = useAdminT();
   const [copied, setCopied] = useState(false);
   return (
-    <button
+    <Button
       type="button"
+      variant="secondary"
+      size="sm"
+      caps
       aria-label={label}
       data-testid={testId}
-      className={secondaryButtonClass}
       onClick={async () => {
         await navigator.clipboard.writeText(text);
         setCopied(true);
@@ -21,6 +23,6 @@ export function CopyButton({ text, label, testId }: { text: string; label: strin
       }}
     >
       {copied ? t("common.copied") : t("common.copy")}
-    </button>
+    </Button>
   );
 }

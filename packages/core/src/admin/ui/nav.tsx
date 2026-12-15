@@ -18,7 +18,7 @@ export function AdminNav({ items }: { items: AdminNavItem[] }) {
             <Link
               href={item.href}
               aria-current={current(item.href) ? "page" : undefined}
-              className="flex min-h-11 items-center rounded-lg px-3 whitespace-nowrap text-muted transition-colors hover:bg-surface hover:text-text aria-[current=page]:bg-surface aria-[current=page]:font-semibold aria-[current=page]:text-text"
+              className="flex min-h-11 items-center rounded-field px-3 whitespace-nowrap text-muted transition-colors hover:bg-surface hover:text-text focus-visible:outline-2 focus-visible:outline-accent-ink aria-[current=page]:bg-surface aria-[current=page]:font-semibold aria-[current=page]:text-text motion-reduce:transition-none"
             >
               {t(item.label)}
             </Link>

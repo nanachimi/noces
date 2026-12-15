@@ -6,7 +6,7 @@ import { MIN_CODE_LENGTH } from "../../../access/code";
 import { listCodeEntries } from "../../../access/entries";
 import { adminMetadata, getAdminI18n } from "../../../admin/server";
 import { CopyButton } from "../../../admin/ui/copy-button";
-import { Badge, field, Notice, PageTitle, Panel, primaryButton, secondaryButton } from "../../../admin/ui/ui";
+import { Badge, Button, Card, Input, Notice, PageTitle } from "@noces/ui";
 import { weddingDb } from "../../../next/session";
 import { accessCodes } from "../../../db/schema";
 import { changeCode, renameCode, revealCode, toggleCode, toggleTest } from "./actions";
@@ -47,12 +47,12 @@ export default async function CodePage({ params, searchParams }: Props) {
           </span>
         }
       />
-      {notice ? <Notice>{t(`codes.notice.${notice}`)}</Notice> : null}
-      {error ? <Notice tone="warn">{t(`codes.error.${error}`, { min: MIN_CODE_LENGTH })}</Notice> : null}
+      {notice ? <Notice className="mb-6">{t(`codes.notice.${notice}`)}</Notice> : null}
+      {error ? <Notice tone="warning" className="mb-6">{t(`codes.error.${error}`, { min: MIN_CODE_LENGTH })}</Notice> : null}
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" data-testid="code-card">
         <div className="flex flex-col gap-6">
-          <Panel title={t("codes.col.code")}>
+          <Card title={t("codes.col.code")}>
             {clear ? (
               <div className="flex flex-wrap items-center gap-4">
                 <code className="text-2xl tracking-[0.2em]" data-testid="code-value">
@@ -64,11 +64,11 @@ export default async function CodePage({ params, searchParams }: Props) {
               <form action={revealCode} className="flex flex-col gap-3">
                 {hidden}
                 <p className="text-sm text-muted">{t("codes.reveal")}</p>
-                <input name="code" aria-label={t("codes.col.code")} autoComplete="off" className={field} />
+                <Input name="code" aria-label={t("codes.col.code")} autoComplete="off"  />
                 <div>
-                  <button type="submit" className={secondaryButton}>
+                  <Button type="submit" variant="secondary" size="sm" caps>
                     {t("codes.revealButton")}
-                  </button>
+                  </Button>
                 </div>
               </form>
             )}
@@ -77,53 +77,53 @@ export default async function CodePage({ params, searchParams }: Props) {
               {code.lastUsedAt ? t("codes.lastUsed", { date: date(code.lastUsedAt) }) : ""}
             </p>
             <p className="mt-2 text-sm text-muted">{t("codes.readOnly")}</p>
-          </Panel>
+          </Card>
 
-          <Panel title={t("codes.change")}>
+          <Card title={t("codes.change")}>
             <form action={changeCode} className="flex flex-col gap-3" data-testid="code-change">
               {hidden}
               <label className="flex flex-col gap-1.5">
                 <span className="text-sm text-muted">{t("codes.changeHelp")}</span>
-                <input name="code" aria-label={t("codes.newCodeFor", { label: code.label })} autoComplete="off" spellCheck={false} className={`${field} tracking-[0.2em] uppercase`} />
+                <Input name="code" aria-label={t("codes.newCodeFor", { label: code.label })} autoComplete="off" spellCheck={false} className="tracking-[0.2em] uppercase"  />
               </label>
               <p className="text-sm text-muted">{t("codes.codeRules", { min: MIN_CODE_LENGTH })}</p>
               <div>
-                <button type="submit" className={primaryButton}>
+                <Button type="submit" caps>
                   {t("codes.change")}
-                </button>
+                </Button>
               </div>
             </form>
-          </Panel>
+          </Card>
 
-          <Panel>
+          <Card>
             <form action={renameCode} className="flex flex-wrap items-end gap-3" data-testid="code-rename">
               {hidden}
               <label className="flex min-w-60 flex-1 flex-col gap-1.5">
                 <span className="font-semibold">{t("codes.renameOf", { label: code.label })}</span>
-                <input name="label" defaultValue={code.label} maxLength={120} className={field} />
+                <Input name="label" defaultValue={code.label} maxLength={120}  />
               </label>
-              <button type="submit" className={secondaryButton}>
+              <Button type="submit" variant="secondary" size="sm" caps>
                 {t("codes.rename")}
-              </button>
+              </Button>
             </form>
             <div className="mt-5 flex flex-wrap gap-3" data-testid="code-actions">
               <form action={toggleTest}>
                 {hidden}
-                <button type="submit" className={secondaryButton}>
+                <Button type="submit" variant="secondary" size="sm" caps>
                   {t(code.isTest ? "codes.askName" : "codes.markTest")}
-                </button>
+                </Button>
               </form>
               <form action={toggleCode}>
                 {hidden}
-                <button type="submit" className={secondaryButton}>
+                <Button type="submit" variant="secondary" size="sm" caps>
                   {t(code.active ? "codes.disable" : "codes.enable")}
-                </button>
+                </Button>
               </form>
             </div>
-          </Panel>
+          </Card>
         </div>
 
-        <Panel title={t("codes.entries")}>
+        <Card title={t("codes.entries")}>
           {code.isTest ? (
             <p className="text-muted">{t("codes.entriesNoneTest")}</p>
           ) : entries.length === 0 ? (
@@ -140,7 +140,7 @@ export default async function CodePage({ params, searchParams }: Props) {
               ))}
             </ul>
           )}
-        </Panel>
+        </Card>
       </div>
     </>
   );

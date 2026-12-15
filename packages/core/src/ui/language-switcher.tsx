@@ -1,3 +1,4 @@
+import { cx } from "@noces/ui";
 import { getTranslations } from "next-intl/server";
 import type { UiLocale } from "../config/schema";
 import { LANGUAGE_NAMES } from "../i18n/locales";
@@ -22,7 +23,10 @@ export async function LanguageSwitcher({ locale, current, tone = "light" }: { lo
           lang={lang}
           aria-current={lang === locale ? "true" : undefined}
           title={LANGUAGE_NAMES[lang as UiLocale]}
-          className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-2 text-sm tracking-[0.15em] uppercase underline-offset-4 aria-[current=true]:underline ${tone === "dark" ? "text-on-primary" : "text-text"}`}
+          className={cx(
+            "inline-flex min-h-11 min-w-11 items-center justify-center rounded-control px-2 text-sm tracking-[0.15em] uppercase underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 aria-[current=true]:underline",
+            tone === "dark" ? "text-on-primary focus-visible:outline-accent" : "text-text focus-visible:outline-accent-ink",
+          )}
         >
           {lang}
         </a>

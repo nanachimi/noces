@@ -3,13 +3,14 @@ import { UI_LOCALES, type UiLocale } from "../../config/schema";
 import { INTL_LOCALE } from "../../i18n/locales";
 import { codes } from "./codes";
 import { common } from "./common";
+import { design } from "./design";
 import { journal } from "./journal";
 import { type AdminSection, fill, type Vars } from "./section";
 
 export { adminSection, type AdminSection, fill, type Vars } from "./section";
 
 /** Core sections; modules add theirs (module.admin.sections). */
-export const CORE_SECTIONS: AdminSection[] = [common, codes, journal];
+export const CORE_SECTIONS: AdminSection[] = [common, codes, journal, design];
 
 export { isAdminLocale } from "./locale";
 

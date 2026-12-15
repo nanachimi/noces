@@ -3,7 +3,7 @@ import { UI_LOCALES } from "../../config/schema";
 import { LANGUAGE_NAMES } from "../../i18n/locales";
 import { ADMIN_PASSWORD_MIN } from "../../admin/auth";
 import { adminMetadata, getAdminI18n } from "../../admin/server";
-import { field, Notice, PageTitle, Panel, primaryButton } from "../../admin/ui/ui";
+import { Button, Card, Input, Notice, PageTitle } from "@noces/ui";
 import { getDb } from "../../db/client";
 import { adminUsers } from "../../db/schema";
 import { changePassword, renameAdmin, setAdminLocale } from "./profile-actions";
@@ -25,14 +25,14 @@ export default async function ProfilePage({ searchParams }: Props) {
   return (
     <>
       <PageTitle title={t("profile.title")} />
-      {notice ? <Notice>{t(`profile.${notice}`)}</Notice> : null}
-      {error ? <Notice tone="warn">{t(`profile.error.${error}`, { min: ADMIN_PASSWORD_MIN })}</Notice> : null}
+      {notice ? <Notice className="mb-6">{t(`profile.${notice}`)}</Notice> : null}
+      {error ? <Notice tone="warning" className="mb-6">{t(`profile.error.${error}`, { min: ADMIN_PASSWORD_MIN })}</Notice> : null}
       <div className="grid max-w-3xl gap-6">
-        <Panel title={t("profile.account")}>
+        <Card title={t("profile.account")}>
           <form action={renameAdmin} className="flex flex-col gap-4">
             <label className={label}>
               <span className="font-semibold">{t("profile.name")}</span>
-              <input name="name" defaultValue={admin.name} required maxLength={80} autoComplete="name" className={field} />
+              <Input name="name" defaultValue={admin.name} required maxLength={80} autoComplete="name"  />
             </label>
             <p className="text-sm text-muted">
               {admin.email} · {t("profile.emailNote")}
@@ -44,52 +44,52 @@ export default async function ProfilePage({ searchParams }: Props) {
               <dd>{date(user?.lastLoginAt)}</dd>
             </dl>
             <div>
-              <button type="submit" className={primaryButton}>
+              <Button type="submit" caps>
                 {t("profile.save")}
-              </button>
+              </Button>
             </div>
           </form>
-        </Panel>
-        <Panel title={t("profile.language")}>
+        </Card>
+        <Card title={t("profile.language")}>
           <form action={setAdminLocale} className="flex flex-col gap-4">
             <p className="text-sm text-muted">{t("profile.languageHelp")}</p>
             <div className="flex flex-wrap gap-2">
               {UI_LOCALES.map((locale) => (
-                <label key={locale} lang={locale} className="flex min-h-11 items-center gap-3 rounded-lg border border-border px-4 has-[:checked]:border-text">
-                  <input type="radio" name="locale" value={locale} defaultChecked={admin.locale === locale} className="size-4 accent-current" />
+                <label key={locale} lang={locale} className="flex min-h-11 items-center gap-3 rounded-field border border-border px-4 has-[:checked]:border-text">
+                  <input type="radio" name="locale" value={locale} defaultChecked={admin.locale === locale} className="size-4 accent-primary" />
                   {LANGUAGE_NAMES[locale]}
                 </label>
               ))}
             </div>
             <div>
-              <button type="submit" className={primaryButton}>
+              <Button type="submit" caps>
                 {t("profile.languageSave")}
-              </button>
+              </Button>
             </div>
           </form>
-        </Panel>
-        <Panel title={t("profile.password")}>
+        </Card>
+        <Card title={t("profile.password")}>
           <form action={changePassword} className="flex flex-col gap-4" data-testid="password-form">
             <label className={label}>
               <span className="font-semibold">{t("profile.currentPassword")}</span>
-              <input name="current" type="password" required autoComplete="current-password" className={field} />
+              <Input name="current" type="password" required autoComplete="current-password"  />
             </label>
             <label className={label}>
               <span className="font-semibold">{t("profile.newPassword")}</span>
               <span className="text-sm text-muted">{t("profile.newPasswordHelp", { min: ADMIN_PASSWORD_MIN })}</span>
-              <input name="next" type="password" required minLength={ADMIN_PASSWORD_MIN} autoComplete="new-password" className={field} />
+              <Input name="next" type="password" required minLength={ADMIN_PASSWORD_MIN} autoComplete="new-password"  />
             </label>
             <label className={label}>
               <span className="font-semibold">{t("profile.confirmPassword")}</span>
-              <input name="confirm" type="password" required autoComplete="new-password" className={field} />
+              <Input name="confirm" type="password" required autoComplete="new-password"  />
             </label>
             <div>
-              <button type="submit" className={primaryButton}>
+              <Button type="submit" caps>
                 {t("profile.changePassword")}
-              </button>
+              </Button>
             </div>
           </form>
-        </Panel>
+        </Card>
       </div>
     </>
   );
